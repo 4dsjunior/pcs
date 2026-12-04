@@ -1,310 +1,973 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>PCS 2026 — Consulta de Cargos</title>
+<meta name="theme-color" content="#1f7a32">
+<title>PCS 2026 — Consulta de Cargos · Grupo Emec</title>
+<link rel="icon" href="assets/icone-emec.png">
+<!-- Bootstrap 5.3.9: primeiro o arquivo local (assets/vendor); se faltar, usa a CDN com verificação de integridade -->
+<link href="assets/vendor/bootstrap.min.css" rel="stylesheet" onerror="this.onerror=null;this.integrity='sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX';this.crossOrigin='anonymous';this.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css'">
 <style>
-  :root { color-scheme: light; --ink:#16212b; --muted:#5d6b78; --line:#dde3e9; --bg:#f4f6f8; --card:#fff;
-          --brand:#0f4c5c; --brand-2:#e36414; --ok:#1b7f5c; --warn:#b26a00; --err:#b3261e; --chip:#e8f0f2; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--ink); background:var(--bg); font-size:15px; }
-  header { background:var(--brand); color:#fff; padding:18px 24px 20px; }
-  header h1 { margin:0; font-size:20px; font-weight:650; letter-spacing:.2px; }
-  header p { margin:4px 0 0; color:#cfe3e8; font-size:13px; }
-  .banner { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff7ed; border-bottom:1px solid #f3d9bd; padding:8px 24px; font-size:13px; color:#7a4a12; }
-  .banner button, .banner label.btn { border:1px solid #d9a56b; background:#fff; color:#7a4a12; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:13px; }
-  .banner input[type=file] { display:none; }
-  .banner.prod { background:#eef4f6; border-bottom:1px solid #d5e2e7; color:#33505a; }
-  .banner.prod .btn, .banner.prod #btnExemplo { display:none; }
-  main { max-width:1180px; margin:0 auto; padding:20px 16px 40px; display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
-  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; }
-  .search { padding:14px; position:sticky; top:8px; }
-  .search label { display:block; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
-  .search input[type=search], .search select { width:100%; padding:10px 12px; border:1px solid #c5ced6; border-radius:8px; font-size:15px; background:#fff; }
-  .search input:focus, .search select:focus, button:focus-visible { outline:3px solid #9ccbd6; outline-offset:1px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
-  .chip { border:1px solid #c5ced6; background:#fff; border-radius:999px; padding:4px 11px; font-size:13px; cursor:pointer; color:var(--ink); }
-  .chip[aria-pressed=true] { background:var(--brand); border-color:var(--brand); color:#fff; }
-  .count { font-size:12px; color:var(--muted); margin:10px 2px 6px; }
-  .results { list-style:none; margin:0; padding:0; max-height:62vh; overflow:auto; border-top:1px solid var(--line); }
-  .results li button { all:unset; display:block; width:100%; box-sizing:border-box; padding:10px 12px; cursor:pointer; border-bottom:1px solid var(--line); }
-  .results li button:hover { background:#f1f6f8; }
-  .results li button[aria-current=true] { background:#e3f0f3; box-shadow:inset 3px 0 0 var(--brand); }
-  .results .nm { font-weight:600; font-size:14px; }
-  .results .meta { font-size:12px; color:var(--muted); margin-top:2px; }
-  mark { background:#ffe8a3; padding:0 1px; border-radius:2px; }
-  .badge { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--brand); vertical-align:middle; }
-  .badge.warn { background:#fff1d6; color:var(--warn); } .badge.err { background:#fde4e2; color:var(--err); } .badge.info { background:#e6eefc; color:#274b8f; }
-  .detail { padding:20px 22px 24px; min-height:320px; }
-  .empty { color:var(--muted); text-align:center; padding:70px 10px; }
-  .detail h2 { margin:0 0 4px; font-size:22px; }
-  .sub { color:var(--muted); font-size:13px; margin-bottom:14px; }
-  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 14px; }
-  .tab { background:none; border:none; padding:9px 14px; cursor:pointer; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; }
-  .tab[aria-selected=true] { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
-  .optlabel { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:0 0 6px; }
-  .opts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-  .opt { border:1px solid #c5ced6; background:#fff; border-radius:10px; padding:8px 12px; cursor:pointer; text-align:left; font-size:13px; line-height:1.3; }
-  .opt small { display:block; color:var(--muted); font-size:11.5px; }
-  .opt[aria-pressed=true] { border-color:var(--brand); background:#e3f0f3; box-shadow:0 0 0 1px var(--brand) inset; }
-  .info { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 18px; background:#f7f9fa; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
-  .info dt { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:600; }
-  .info dd { margin:2px 0 0; font-weight:600; font-size:14px; }
-  .note { font-size:13px; background:#eef4ff; border:1px solid #cfdcf7; color:#274b8f; border-radius:8px; padding:8px 12px; margin:0 0 14px; }
-  .note.warn { background:#fff7e6; border-color:#f0d9a8; color:#7a4a12; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap; }
-  td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th.num, td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  td.nivel { font-weight:700; font-size:16px; color:var(--brand); width:56px; }
-  td .t2 { font-size:12px; color:var(--muted); margin-top:2px; }
-  td.clt { font-weight:700; font-size:15px; }
-  .na { color:#8895a1; font-style:italic; font-weight:400; font-size:13px; }
-  .scroll { overflow-x:auto; }
-  .metrics { display:flex; gap:6px; margin-bottom:10px; }
-  tr.hl td { background:#fffbea; }
-  td.cell-click { cursor:pointer; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 30px; }
+/* =====================================================================
+   Tema Grupo Emec  (cores do manual da marca; RGB aproximado do CMYK)
+   Fontes: pilha segura (Segoe UI). As fontes da marca (Nethead / Ethos Nova) só entram
+   com ?fonte=marca, porque dependem de estarem instaladas e renderizam de forma irregular.
+   ===================================================================== */
+:root{
+  --g:#2b9a3f; --g7:#1f7a32; --g9:#165a25;
+  --g1:#eaf5ec; --g2:#d5ecd9; --g4:#aad6b3;
+  --gray:#58595b; --gray5:#939598; --gray3:#bcbdbf;
+  --teal:#14a7a5; --lime:#8dc63f; --blue:#00539b; --gold:#c8b02d;
+  --ink:#2b2d2f; --muted:#6b6e70; --line:#e1e4e5; --bg:#f3f5f4; --card:#fff;
+  --radius:14px; --shadow:0 1px 2px rgba(20,40,25,.06),0 10px 28px rgba(20,40,25,.07);
+  --font-title:"Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  --font-body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --tracos:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cg fill='%232b9a3f'%3E%3Cpath d='M10 0h6L8 20H2z'/%3E%3Cpath opacity='.65' d='M21 0h6l-8 20h-6z'/%3E%3Cpath opacity='.35' d='M32 0h6l-8 20h-6z'/%3E%3C/g%3E%3C/svg%3E");
+  --tracos-grande:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 150'%3E%3Cg fill='%232b9a3f'%3E%3Cpath opacity='.14' d='M70 0h40L50 150H10z'/%3E%3Cpath opacity='.09' d='M125 0h40l-60 150H65z'/%3E%3Cpath opacity='.05' d='M180 0h40l-60 150h-40z'/%3E%3C/g%3E%3C/svg%3E");
+}
+body.fonte-marca{
+  --font-title:"Nethead","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Ethos Nova","Segoe UI",system-ui,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--g7)}
+button{font-family:inherit}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:100}
+.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid #7cc58a;outline-offset:2px}
+.modal{display:none}
+
+/* ---------- Barra superior (variantes: ?cab=emec | verde | branco) ---------- */
+.topbar{position:relative;z-index:20;background:var(--gray);color:#fff}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:0 22px 0 0;gap:16px}
+.brand{display:flex;align-items:center;text-decoration:none;color:inherit}
+.logo{display:none;height:44px;width:auto}
+.wordmark{display:none;position:relative;padding-top:13px;font:800 36px/1 var(--font-title);letter-spacing:-1.5px;color:var(--gray)}
+.wordmark small{position:absolute;top:0;left:3px;font:italic 800 10px/1 var(--font-title);letter-spacing:.6px;color:var(--g)}
+.topnav{display:flex;align-items:center;gap:20px;font:600 13px var(--font-body);letter-spacing:.08em;text-transform:uppercase}
+.btn-ajuda{display:inline-flex;align-items:center;gap:8px;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:999px;padding:7px 15px;font:600 12.5px var(--font-body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn-ajuda:hover{background:rgba(255,255,255,.14)}
+.faixa{height:5px;background:linear-gradient(90deg,var(--g) 0 20%,var(--teal) 20% 40%,var(--blue) 40% 60%,var(--gold) 60% 80%,var(--gray5) 80% 100%)}
+.cab-emec .logo-cor{display:block}
+.cab-emec .brand{background:#fff;padding:10px 54px 10px 22px;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+.cab-verde .topbar{background:linear-gradient(90deg,var(--g9),var(--g7) 60%,var(--g))}
+.cab-verde .topbar-in{padding-left:22px}
+.cab-verde .logo-branco{display:block}
+.cab-verde .wordmark{color:#fff}.cab-verde .wordmark small{color:#d7f0dc}
+.cab-branco .topbar{background:#fff;color:var(--gray);border-bottom:1px solid var(--line)}
+.cab-branco .topbar-in{padding-left:22px}
+.cab-branco .logo-cor{display:block}
+.cab-branco .btn-ajuda:hover{background:var(--g1)}
+
+/* ---------- Hero / busca ---------- */
+.hero{position:relative;background:linear-gradient(115deg,#fff 0%,var(--g1) 58%,var(--g2) 100%);border-bottom:1px solid var(--line);z-index:15}
+.hero-clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:36px 22px 32px}
+.eyebrow,.kicker{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:600 12.5px var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--g7)}
+.eyebrow::before,.kicker::before{content:"";flex:none;width:34px;height:17px;background:var(--tracos) center/contain no-repeat}
+.hero h1{margin:0 0 20px;max-width:760px;font:300 clamp(26px,3.6vw,42px)/1.12 var(--font-title);color:var(--gray);letter-spacing:-.2px}
+.hero h1 strong{font-weight:700;color:var(--g7)}
+.search-wrap{position:relative;max-width:720px}
+.searchbox{position:relative;display:flex;align-items:center;background:#fff;border:1.5px solid var(--g4);border-radius:16px;box-shadow:0 10px 30px rgba(31,122,50,.12);padding:4px 8px 4px 18px}
+.searchbox:focus-within{border-color:var(--g);box-shadow:0 0 0 4px rgba(43,154,63,.18),0 10px 30px rgba(31,122,50,.12)}
+.searchbox svg{flex:none;color:var(--g7)}
+.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:15px 12px;font:400 18px var(--font-body);color:var(--ink)}
+.searchbox input::placeholder{color:#8a9094}
+.searchbox .limpar{border:0;background:var(--g1);color:var(--g7);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;display:none}
+.searchbox.tem .limpar{display:block}
+.kbd{flex:none;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 8px;font:600 12px var(--font-body);color:var(--muted);background:#fafafa}
+.searchbox.tem .kbd{display:none}
+.sugestoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:13px;color:var(--muted)}
+.sug{border:1px solid var(--g4);background:rgba(255,255,255,.75);color:var(--g9);border-radius:999px;padding:4px 12px;font:600 12.5px var(--font-body);cursor:pointer}
+.sug:hover{background:#fff;border-color:var(--g)}
+.motif{position:absolute;right:-30px;top:-10px;height:130%;width:auto}
+
+/* resultados em tempo real (logo abaixo do campo de busca) */
+.sug-box{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid var(--g4);border-radius:14px;box-shadow:0 22px 48px rgba(20,50,30,.25);max-height:min(62vh,470px);overflow:auto}
+.sug-box[hidden]{display:none}
+.sug-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.sug-item[aria-selected=true],.sug-item:hover{background:var(--g1)}
+.sug-main{display:flex;align-items:center;gap:10px;min-width:0}
+.sug-sub{grid-column:1;font-size:12.5px;color:var(--muted)}
+.sug-faixa{grid-column:2;grid-row:1 / span 2;font:700 13px var(--font-body);color:var(--g7);white-space:nowrap}
+.sug-foot{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px;background:#f7f9f8;font-size:12.5px;color:var(--muted)}
+.sug-todos{border:0;background:none;color:var(--g7);font:700 13px var(--font-body);cursor:pointer;padding:0}
+.sug-vazio{padding:16px;color:var(--muted);font-size:14px}
+
+/* ---------- Estrutura ---------- */
+.shell{max-width:1240px;margin:0 auto;padding:22px 16px 40px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.motif{opacity:.5}.topnav .titulo{display:none}}
+.card-x{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ---------- Ícones pequenos dos sindicatos (filtros, lista, tabela, ficha) ---------- */
+.sl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid var(--line);overflow:hidden;vertical-align:middle}
+.sl img{display:block;width:100%;height:100%;object-fit:contain;padding:2px}
+.sl.larga img{object-fit:cover;object-position:left center;padding:0}
+.sl b{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:800 9.5px var(--font-body);letter-spacing:-.02em;color:#fff}
+.par{display:inline-flex;align-items:center}
+.par .sl+.sl{margin-left:-7px;box-shadow:-2px 0 0 #fff}
+.par-txt{margin-left:8px;font:600 13px var(--font-body)}
+.par-sm .sl{width:20px;height:20px;border-radius:6px}
+.par-sm .par-txt{margin-left:6px;font-size:12.5px}
+.chips-sind{display:flex;flex-wrap:wrap;gap:6px}
+.chip-sind{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px 4px 6px;font:600 12.5px var(--font-body);color:var(--ink);cursor:pointer}
+.chip-sind:hover{border-color:var(--g4)}
+.chip-sind[aria-pressed=true]{background:var(--g1);border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}
+
+/* ---------- Coluna de resultados (lista / tabela) ---------- */
+.rail{position:sticky;top:12px;overflow:hidden}
+@media (max-width:900px){.rail{position:static}}
+.rail-top{padding:12px 16px 4px}
+.rail-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.seg{display:inline-flex;background:var(--g1);border-radius:999px;padding:3px}
+.seg-b{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;border-radius:999px;padding:6px 14px;font:600 13px var(--font-body);color:var(--g9);cursor:pointer}
+.seg-b[aria-pressed=true]{background:var(--g7);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.btn-filtros{display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--g9);border:1px solid var(--g4);border-radius:999px;padding:6px 13px;font:600 13px var(--font-body);cursor:pointer}
+.btn-filtros:hover{background:var(--g1)}
+.btn-filtros[aria-expanded=true]{background:var(--g1);border-color:var(--g)}
+.badge-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--g7);color:#fff;font:700 11px var(--font-body)}
+.badge-n[hidden]{display:none}
+.filtros-ativos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.filtros-ativos:empty{display:none}
+.chip-ativo{border:1px solid var(--g);background:var(--g1);color:var(--g9);border-radius:999px;padding:3px 11px;font:600 12px var(--font-body);cursor:pointer}
+.filtros-painel{margin-top:6px;padding-bottom:6px}
+.filtros-painel[hidden]{display:none}
+.rotulo{margin:12px 0 6px;font:600 11.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font:600 13px var(--font-body);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--g4)}
+.chip[aria-pressed=true]{background:var(--g7);border-color:var(--g7);color:#fff}
+.count{padding:10px 16px 6px;font-size:12.5px;color:var(--muted)}
+.results{list-style:none;margin:0;padding:0;max-height:calc(100vh - 230px);min-height:240px;overflow:auto;border-top:1px solid var(--line)}
+@media (max-width:900px){.results{max-height:420px}}
+.item{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 16px 12px 18px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.item:hover{background:#f6faf7}
+.item[aria-current=true]{background:var(--g1);box-shadow:inset 4px 0 0 var(--g)}
+.item:focus-visible{outline:3px solid #7cc58a;outline-offset:-3px}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nm{font:600 14.5px/1.3 var(--font-body);color:var(--ink)}
+.item-meta{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.item-faixa{display:block;margin-top:2px;font:600 12.5px var(--font-body);color:var(--g7)}
+.item-pars{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px}
+mark{background:#fff0a8;color:inherit;padding:0 1px;border-radius:3px}
+.tipo{flex:none;font:700 10.5px var(--font-body);letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:var(--g1);color:var(--g9)}
+.tipo-adm{background:#e1ecf7;color:#0b3f73}
+.tipo-oper{background:var(--g1);color:var(--g9)}
+
+/* modo tabela (visão ampla) */
+.filtros-grid{display:block}
+.shell.modo-tabela{grid-template-columns:1fr}
+.modo-tabela .rail{position:static}
+.modo-tabela .filtros-grid{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:flex-start}
+.modo-tabela .results{display:none}
+.tabela-wrap{border-top:1px solid var(--line)}
+.tabela-scroll{overflow:auto;max-height:calc(100vh - 300px);min-height:260px}
+table.cargos{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
+.cargos th{position:sticky;top:0;z-index:2;background:#fff;border-bottom:2px solid var(--line);padding:0;text-align:left}
+.th-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:11px 14px;cursor:pointer;font:600 11.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.th-b:hover{color:var(--g7)}
+.th-b:focus-visible{outline:3px solid #7cc58a;outline-offset:-3px}
+.cargos th.num .th-b{justify-content:flex-end}
+.seta{font-size:9px;color:var(--g7)}
+.cargos td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cargos td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cargos tbody tr{cursor:pointer}
+.cargos tbody tr:hover{background:#f6faf7}
+.cargos tbody tr.sel{background:var(--g1);box-shadow:inset 4px 0 0 var(--g)}
+.cargos tbody tr:focus-visible{outline:3px solid #7cc58a;outline-offset:-3px}
+.t-nome{font:600 14px var(--font-body)}
+.sinds{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+.faixa-num{font-weight:600}
+
+/* gaveta do detalhe (modo tabela) */
+.drawer-fundo{display:none;position:fixed;inset:0;background:rgba(30,35,32,.42);z-index:1035}
+.drawer-fundo.aberto{display:block}
+.btn-acao.drawer-fechar{display:none}
+.modo-tabela .btn-acao.drawer-fechar{display:inline-flex}
+.modo-tabela .detail{position:fixed;top:0;right:0;bottom:0;width:min(780px,100vw);border-radius:var(--radius) 0 0 var(--radius);z-index:1040;transform:translateX(105%);transition:transform .26s ease;overflow:auto;box-shadow:-18px 0 50px rgba(0,0,0,.2)}
+.modo-tabela .detail.aberto{transform:none}
+@media (prefers-reduced-motion:reduce){.modo-tabela .detail{transition:none}}
+
+/* ---------- Detalhe ---------- */
+.detail{position:relative;padding:26px 28px 30px;min-height:380px}
+.detail::after{content:"";position:absolute;right:0;top:0;width:230px;height:155px;background:var(--tracos-grande) right top/contain no-repeat;pointer-events:none}
+.detail>*{position:relative;z-index:1}
+@media (max-width:600px){.detail{padding:20px 16px}}
+.cargo-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:start;margin-bottom:6px}
+@media (max-width:640px){.cargo-head{grid-template-columns:1fr}}
+.detail h2{margin:0;font:300 clamp(24px,3vw,34px)/1.15 var(--font-title);color:var(--gray);letter-spacing:-.2px}
+.sub{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-acao{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 15px;font:600 13px var(--font-body);cursor:pointer}
+.btn-acao:hover{border-color:var(--g4);background:#f6faf7}
+.btn-acao.prim{background:var(--g7);border-color:var(--g7);color:#fff}
+.btn-acao.prim:hover{background:var(--g9)}
+/* convenção: logos grandes no canto do cartão */
+.conv{display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:10px 16px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(20,40,25,.07)}
+.conv-rot{font:600 10.5px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.conv-logos{display:flex;align-items:center;gap:12px}
+.conv-x{color:var(--gray3);font:300 22px/1 var(--font-body)}
+.logo-sind{display:block;max-width:150px;max-height:46px;width:auto;height:auto;object-fit:contain}
+.logo-txt{display:inline-block;border:1.5px solid;border-radius:8px;padding:5px 10px;font:700 13px var(--font-body)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 16px}
+.tab{background:none;border:0;padding:9px 14px;font:600 14px var(--font-body);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--g7);border-bottom-color:var(--g)}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:16px}
+.grupo{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;cursor:pointer}
+.grupo:hover{border-color:var(--g4)}
+.grupo[aria-pressed=true]{border-color:var(--g);background:var(--g1);box-shadow:0 0 0 1px var(--g) inset}
+.g-tit{font:700 13.5px/1.3 var(--font-body)}
+.g-sub{font-size:12px;color:var(--muted)}
+.g-faixa{font:600 12px var(--font-body);color:var(--g7)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 22px;margin:0 0 14px;padding:14px 16px;background:#f7f9f8;border:1px solid var(--line);border-radius:12px}
+.info dt{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.info dd{margin:3px 0 0;font:600 14px var(--font-body)}
+.info .t2{margin-top:3px;font:400 12px var(--font-body);color:var(--muted)}
+.tabelas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tchip{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font:600 12.5px var(--font-body)}
+.nota{margin:0 0 14px;padding:10px 14px;border-radius:10px;font-size:13.5px;background:#eef4ff;border:1px solid #cfdcf7;color:#274b8f}
+.nota.warn{background:#fff7e6;border-color:#f0d9a8;color:#7a4a12}
+.scroll{overflow-x:auto}
+table.niveis{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+.niveis th{padding:8px 10px;border-bottom:2px solid var(--line);font:600 11.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;white-space:nowrap}
+.niveis td,.niveis tbody th{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.niveis .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.niveis thead th.num{text-align:right}
+.niveis tbody th.nivel{width:62px}
+.rom{display:inline-block;min-width:30px;padding:3px 8px;border-radius:7px;background:var(--g1);color:var(--g9);font:700 13px/1.25 var(--font-body);text-align:center;letter-spacing:0;text-transform:none}
+.niveis .t2{margin-top:2px;font-size:12px;color:var(--muted)}
+.cnt{color:#8a9094}.cnt.alto{color:#b3261e;font-weight:700}
+.clt{font:700 15px var(--font-body)}
+.bar{height:6px;margin-top:7px;border-radius:99px;background:var(--g1);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g),var(--lime))}
+.termo{width:100%;min-width:130px;height:8px;margin-top:7px;border-radius:99px;background:#e6ece7;overflow:hidden}
+.termo>span{display:block;height:100%;border-radius:99px;background-image:var(--calor);background-repeat:no-repeat;background-position:left center}
+.escala{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:600 12px var(--font-body);color:var(--ink)}
+.escala small{font:400 11px var(--font-body);color:var(--muted)}
+.escala i{flex:1;max-width:260px;height:8px;border-radius:99px}
+.delta{margin-top:3px;font-size:12px;color:var(--muted);font-weight:500}
+.na{color:#8895a1;font-style:italic;font-weight:400;font-size:13px}
+.selo{display:inline-block;margin-left:6px;font:700 10.5px var(--font-body);letter-spacing:.04em;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.selo-warn{background:#fff1d6;color:#8a5200}
+.legenda{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+tr.hl td,tr.hl th{background:#fbfdf9}
+.cmp-click{cursor:pointer}
+.cmp-click:hover td,.cmp-click:hover th{background:var(--g1)}
+.metricas{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+
+/* estado vazio / erro */
+.vazio{padding:10px 4px;min-height:300px}
+.vazio::after{content:"";position:absolute;right:0;bottom:0;width:320px;height:220px;background:var(--tracos-grande) right bottom/contain no-repeat;pointer-events:none;z-index:0}
+.vazio h2{margin:0 0 6px}
+.vazio p{color:var(--muted);max-width:560px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.stat{padding:12px 16px;background:var(--g1);border-left:4px solid var(--g);border-radius:8px}
+.stat b{display:block;font:300 30px/1.1 var(--font-title);color:var(--g7)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.dicas{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.erro{border-left:4px solid #b3261e;background:#fdf0ef;border-radius:8px;padding:14px 16px;color:#6e1b15}
+
+/* rodapé, toast, modal */
+.rodape{max-width:1240px;margin:0 auto;padding:0 22px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;font-size:12.5px;color:var(--muted)}
+.toast-msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gray);color:#fff;padding:10px 18px;border-radius:999px;font:600 13.5px var(--font-body);box-shadow:var(--shadow);z-index:2000;animation:sobe .2s ease-out}
+@keyframes sobe{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.ajuda dl{margin:0}.ajuda dt{font-weight:700;margin-top:12px}.ajuda dd{margin:2px 0 0;color:var(--muted)}
+.demo-aviso{background:#fff7e6;border-bottom:1px solid #f0d9a8;color:#7a4a12;font-size:13px;padding:6px 22px;text-align:center}
+
+/* ---------- Ficha para PDF: compacta, 2 colunas (A4 paisagem; retrato se houver muitas tabelas) ---------- */
+#fichaPrint{display:none}
+.pf-img{display:block!important;height:36px;width:auto}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#fichaPrint){display:none!important}
+  #fichaPrint{display:block;color:#222;font:9pt/1.35 "Segoe UI",Arial,Helvetica,sans-serif;text-rendering:geometricPrecision;font-kerning:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #fichaPrint *{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+  .pf2-top{display:grid;grid-template-columns:auto 1fr auto;gap:14pt;align-items:end}
+  .pf2-kicker{display:flex;align-items:center;gap:6pt;margin:0;font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--g7)}
+  .pf2-kicker::before{content:"";width:24px;height:12px;background:var(--tracos) center/contain no-repeat}
+  #fichaPrint h1{margin:2pt 0 0;font:300 21pt/1.05 "Segoe UI",Arial,sans-serif;color:#444;letter-spacing:0}
+  .pf2-sub{margin:2pt 0 0;font-size:8.5pt;color:#666}
+  .pf2-doc{text-align:right;font-size:7.5pt;color:#666;line-height:1.4}
+  .pf2-faixa{position:relative;height:16pt;margin:5pt 0 9pt;border-bottom:1.2pt solid var(--g)}
+  .pf2-faixa svg{position:absolute;right:0;bottom:-1pt;height:16pt;width:auto}
+  .pf2-cols{column-count:2;column-gap:12mm}
+  .pf2-g{break-inside:avoid;margin:0 0 8pt}
+  .pf2-g h2{margin:0;font:700 8.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--g7)}
+  .pf2-par{margin:3pt 0 1pt}
+  .pf2-par .sl{width:16px;height:16px;border-radius:5px}
+  .pf2-par .par-txt{font-size:8pt;margin-left:5px}
+  .pf2-meta{margin:0 0 3pt;font-size:7.5pt;color:#666}
+  .pf2-t{width:100%;border-collapse:collapse;font-size:8pt}
+  .pf2-t th{padding:2pt 4pt;border-bottom:.8pt solid #999;font:600 6.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#777;text-align:left}
+  .pf2-t th.v{text-align:right}
+  .pf2-t td{padding:2.4pt 4pt;border-bottom:.5pt solid #e3e3e3;vertical-align:middle}
+  .pf2-t .n{width:42pt}
+  .pf2-t .n .rom{min-width:20pt;padding:1pt 4pt;border-radius:3pt;font:700 8.5pt/1.2 "Segoe UI",Arial,sans-serif}
+  .pf2-t .n small{margin-left:4pt;font:400 6.3pt "Segoe UI",Arial,sans-serif;color:#888}
+  .pf2-t .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pf2-t .clt{font-weight:700;font-size:9pt;color:#1e1e1e}
+  .pf2-selo{display:block;font-size:6.2pt;color:#8a5200}
+  .pf2-nota{margin-top:6pt;padding-top:4pt;border-top:.5pt solid #ddd;font-size:6.8pt;color:#777}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Plano de Cargos e Salários 2026 — Consulta</h1>
-  <p>Busque um cargo, escolha a opção (tabela salarial) e veja os níveis I a V.</p>
-</header>
-<div class="banner" id="banner">
-  <span id="bannerTxt"></span>
-  <label class="btn">Carregar dados reais (dados_pcs.json)<input type="file" id="fileIn" accept=".json,application/json"></label>
-  <button type="button" id="btnExemplo">Voltar ao exemplo</button>
-</div>
+<script>
+/* ?cab=emec (padrão) | verde | branco   ·   ?fonte=marca usa Nethead/Ethos Nova se instaladas */
+(function(){var p=new URLSearchParams(location.search),v=p.get('cab');if(['emec','verde','branco'].indexOf(v)<0)v='emec';document.body.className='cab-'+v+(p.get('fonte')==='marca'?' fonte-marca':'');})();
+</script>
+<a class="skip" href="#detail">Ir para o conteúdo</a>
 
-<main>
-  <section class="panel search" aria-label="Busca">
-    <label for="q">Buscar cargo</label>
-    <input id="q" type="search" placeholder="Ex.: ajudante, analista adm, 007…" autocomplete="off">
-    <div class="chips" id="chipsTipo" aria-label="Filtrar por tipo"></div>
-    <label for="selSind" style="margin-top:10px">Sindicato</label>
-    <select id="selSind"><option value="">Todos os sindicatos</option></select>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="Grupo Emec — início">
+      <img class="logo logo-cor" src="assets/logo-emec.png" alt="Grupo Emec" onerror="logoFalha(this)">
+      <img class="logo logo-branco" src="assets/logo-emec-branco.png" alt="Grupo Emec" onerror="logoFalha(this)">
+    </a>
+    <nav class="topnav" aria-label="Principal">
+      <span class="titulo">Plano de Cargos e Salários</span>
+      <button type="button" class="btn-ajuda" data-bs-toggle="modal" data-bs-target="#modalAjuda">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        Como ler os dados
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="faixa" aria-hidden="true"></div>
+<div id="demoAviso" class="demo-aviso" hidden>Modo demonstração: dados fictícios. Para ver os dados reais, abra a página por um servidor (<code>python -m http.server 8000</code>) com o <code>dados_publicos.json</code> ao lado dela.</div>
+
+<section class="hero">
+  <div class="hero-clip" aria-hidden="true">
+    <svg class="motif" viewBox="0 0 420 300"><g fill="#2b9a3f"><path opacity=".17" d="M150 0h74L116 300H42z"/><path opacity=".12" d="M256 0h74L222 300h-74z"/><path opacity=".07" d="M362 0h74L328 300h-74z"/></g></svg>
+  </div>
+  <div class="hero-in">
+    <p class="eyebrow">Plano de Cargos e Salários 2026</p>
+    <h1>Encontre um cargo e veja os <strong>salários por nível</strong></h1>
+    <div class="search-wrap" id="searchWrap">
+      <div class="searchbox" id="searchbox" role="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Digite o cargo, sindicato ou Id…" autocomplete="off" aria-label="Buscar cargo" role="combobox" aria-expanded="false" aria-controls="sugBox" aria-autocomplete="list">
+        <button type="button" class="limpar" id="btnLimpar" aria-label="Limpar busca">×</button>
+        <span class="kbd" aria-hidden="true">/</span>
+      </div>
+      <div class="sug-box" id="sugBox" role="listbox" aria-label="Cargos encontrados" hidden></div>
+    </div>
+    <div class="sugestoes" id="sugestoes"></div>
+  </div>
+</section>
+
+<main class="shell" id="shell">
+  <aside class="rail card-x" id="rail" aria-label="Cargos">
+    <div class="rail-top">
+      <div class="rail-bar">
+        <div class="seg" role="group" aria-label="Modo de exibição">
+          <button type="button" class="seg-b" data-modo="lista" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista</button>
+          <button type="button" class="seg-b" data-modo="tabela" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Tabela</button>
+        </div>
+        <button type="button" class="btn-filtros" id="btnFiltros" aria-expanded="false" aria-controls="filtros"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Filtros <span class="badge-n" id="nFiltros" hidden></span></button>
+      </div>
+      <div class="filtros-ativos" id="filtrosAtivos"></div>
+      <div class="filtros-painel" id="filtros" hidden>
+        <div class="filtros-grid">
+          <div><p class="rotulo">Tipo</p><div class="chips" id="chipsTipo"></div></div>
+          <div><p class="rotulo">Sindicatos da convenção</p><div class="chips-sind" id="chipsSind"></div></div>
+        </div>
+      </div>
+    </div>
     <div class="count" id="count" aria-live="polite"></div>
     <ul class="results" id="results"></ul>
-  </section>
-
-  <section class="panel detail" id="detail" aria-live="polite"></section>
+    <div class="tabela-wrap" id="tabelaWrap" hidden></div>
+  </aside>
+  <section class="detail card-x" id="detail" aria-live="polite" tabindex="-1"></section>
 </main>
-<footer>A busca considera o Título completo, o Título Reduzido, o Id Cargo, o Id CCT e o sindicato. Valores conforme o Plano de Cargos e Salários 2026.</footer>
+<div class="drawer-fundo" id="drawerFundo"></div>
 
+<footer class="rodape" id="rodape"></footer>
+
+<div class="modal fade" id="modalAjuda" tabindex="-1" aria-labelledby="ajudaTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:16px">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="ajudaTitulo">Como ler os dados</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+      <div class="modal-body ajuda" id="ajudaCorpo"></div>
+    </div>
+  </div>
+</div>
+
+<div id="fichaPrint" aria-hidden="true"></div>
+
+<script src="assets/vendor/bootstrap.bundle.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js';s.integrity='sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu';s.crossOrigin='anonymous';document.head.appendChild(s)"></script>
 <script>
-/* ======================= DADOS DE EXEMPLO (ilustrativos) =======================
-   Mesmo formato do arquivo gerado por pcs_xlsx_para_json.py.
-   Os valores são parcialmente reais (vieram dos CSVs); sindicato/área de alguns Id CCT foram inferidos. */
+function logoFalha(img){
+  var s=document.createElement('span');
+  s.className='wordmark '+img.className;
+  s.innerHTML='<small>GRUPO</small>emec';
+  img.replaceWith(s);
+}
+
+/* ============================================================
+   Sindicatos (imagens em assets/sindicatos/<arq>.png; sem o arquivo, mostra a sigla/nome)
+   Categoria = sindicato dos trabalhadores; Patronal = sindicato das empresas; Emec = tabela própria.
+   A categoria é INFERIDA do Id CCT (…-ROD-… = Rodoviários; SINTRACONST = Sintraconst; demais = Sindilimpe).
+   Tabela própria Emec: sem CCT, ou Id CCT com "EMEC", ou sindicato "EMEC".
+   ============================================================ */
+const SIND = {
+  sindilimpe:{nome:'Sindilimpe-ES', curto:'Sindilimpe', papel:'Categoria', arq:'sindilimpe', cor:'#e8333a', ini:'SDL'},
+  sindirodoviarios:{nome:'Sindirodoviários-ES', curto:'Sindirodoviários', papel:'Categoria', arq:'sindirodoviarios', cor:'#d6342b', ini:'SDR'},
+  sintraconst:{nome:'Sintraconst', curto:'Sintraconst', papel:'Categoria', arq:'sintraconst', cor:'#c8392b', ini:'STC'},
+  seaces:{nome:'Seaces', curto:'Seaces', papel:'Patronal', arq:'seaces', cor:'#1b4f9c', ini:'SEA', larga:true},
+  selures:{nome:'Selures', curto:'Selures', papel:'Patronal', arq:'selures', cor:'#1f5a1c', ini:'SEL', larga:true},
+  emec:{nome:'Emec', curto:'Emec', papel:'Tabela própria', src:'assets/icone-emec.png', cor:'#2b9a3f', ini:'EM'}
+};
+const srcSind = k => SIND[k].src || ('assets/sindicatos/'+SIND[k].arq+'.png');
+function sindFalha(img,k){ const s=SIND[k]; img.parentElement.innerHTML='<b style="background:'+s.cor+'">'+s.ini+'</b>'; }
+function sindFalhaGrande(img,k){ const s=SIND[k], sp=document.createElement('span'); sp.className='logo-txt'; sp.style.borderColor=s.cor; sp.style.color=s.cor; sp.textContent=s.nome; img.replaceWith(sp); }
+function tile(k){
+  const s=SIND[k]; if(!s) return '';
+  return `<span class="sl ${s.larga?'larga':''}" title="${esc(s.nome)} (${s.papel.toLowerCase()})"><img src="${esc(srcSind(k))}" alt="${esc(s.nome)}" onerror="sindFalha(this,'${k}')"></span>`;
+}
+function logoGrande(k){ const s=SIND[k]; return `<img class="logo-sind" src="${esc(srcSind(k))}" alt="${esc(s.nome)}" title="${esc(s.nome)}" onerror="sindFalhaGrande(this,'${k}')">`; }
+function partes(o){
+  const id=(o.id_cct||'').toUpperCase(), s=(o.sindicato_cct||'').toUpperCase();
+  if (!id || s==='EMEC' || /(^|-)EMEC(-|$)/.test(id)) return { cat:'emec', pat:null, key:'emec', nome:'Emec' };
+  let cat=null, pat=null;
+  if (s) { if (/(^|-)ROD(-|$)/.test(id)) cat='sindirodoviarios'; else if (s==='SINTRACONST') cat='sintraconst'; else cat='sindilimpe'; }
+  if (s==='SEACES') pat='seaces'; else if (s==='SELURES') pat='selures';
+  return { cat, pat, key:[cat,pat].filter(Boolean).join('|'), nome:[cat,pat].filter(Boolean).map(k=>SIND[k].curto).join(' × ') };
+}
+function parHtmlDe(p, sm){
+  if (!p || !p.key) return '<span class="na">—</span>';
+  return `<span class="par ${sm?'par-sm':''}">${p.cat?tile(p.cat):''}${p.pat?tile(p.pat):''}<span class="par-txt">${esc(p.nome)}</span></span>`;
+}
+const parHtml = (o,sm) => parHtmlDe(o._par, sm);
+function papeisTxt(p){
+  if (p.cat==='emec') return 'Tabela própria do Grupo Emec (cargo não previsto em CCT)';
+  return [p.cat?'Categoria: '+SIND[p.cat].nome:'', p.pat?'Patronal: '+SIND[p.pat].nome:''].filter(Boolean).join(' · ');
+}
+function convHtml(o){
+  const p=o._par; if(!p||!p.key) return '';
+  const ks=[p.cat,p.pat].filter(Boolean), rot=p.cat==='emec'?'Tabela própria':'Convenção coletiva';
+  return `<div class="conv" role="group" aria-label="${rot}"><span class="conv-rot">${rot}</span><div class="conv-logos">${ks.map((k,i)=>(i?'<span class="conv-x" aria-hidden="true">×</span>':'')+logoGrande(k)).join('')}</div></div>`;
+}
+
+/* ============================================================
+   DADOS DE EXEMPLO (fictícios) — só em modo demonstração (?demo=1 ou arquivo aberto do disco)
+   ============================================================ */
+const FORCAR_DEMO = false;
 const F = {I:1, II:1.05, III:1.10, IV:1.15, V:1.20};
 const r2 = x => x == null ? null : Math.round(x*100)/100;
 function niv(n, base, cct, tabela, o = {}) {
   const clt = cct == null ? null : r2(cct * F[n]);
-  return { nivel:n, linha_excel:null, id_cargo:o.id || null,
-    titulo_reduzido: base + ' ' + n, titulo: base + ' ' + n + (tabela ? ' - ' + tabela : ''),
-    salario_cct: cct, salario_pcs_clt: o.clt !== undefined ? o.clt : clt,
+  return { nivel:n, id_cargo:o.id || null, titulo_reduzido: base + ' ' + n,
+    titulo: base + ' ' + n + (tabela ? ' - ' + tabela : ''), salario_cct:cct,
+    salario_pcs_clt: o.clt !== undefined ? o.clt : clt,
     rem_pj: o.pj !== undefined ? o.pj : (cct == null ? null : r2(cct * F[n] * 1.75)),
-    status_salario_cct: cct == null ? 'sem_cct' : 'ok', excecoes: o.exc || [] };
+    status_salario_cct: o.status || (cct == null ? 'sem_cct' : 'ok'), excecoes:o.exc || [] };
 }
-function opc(tabela, idcct, sindCct, area, cct, base, niveis, ex = {}) {
+function opc(tabela, idcct, sind, area, cct, base, niveis, ex = {}) {
   const sp = ex.sindPcs || null;
-  return { tabela_salarial: tabela, id_cct: idcct, id_cct_obs: null, cargo_funcao_cct: ex.funcao || null,
-    sindicato_cct: sindCct, area_cct: area, obs_cct: ex.obs || null, sindicato_pcs: sp,
-    sindicato: sp || sindCct, paradigma: !!(sp && sindCct && sp !== sindCct),
-    niveis: niveis.map(n => niv(n, base, cct, tabela, (ex.por && ex.por[n]) || {})) };
+  return { tabela_salarial:tabela, id_cct:idcct, cargo_funcao_cct:ex.funcao || null, sindicato_cct:sind, area_cct:area,
+    obs_cct:ex.obs || null, sindicato_pcs:sp, sindicato:sp || sind, paradigma:!!(sp && sind && sp !== sind),
+    ultima_atualizacao:ex.atual || null,
+    niveis:niveis.map(n => niv(n, base, cct, tabela, (ex.por && ex.por[n]) || {status:ex.status})) };
 }
-const SAMPLE = { metadados:{ arquivo_origem:'(exemplo embutido)', gerado_em:null }, cargos:[
+const T6 = ['SEA GERAL I','SEA IND II','SEA IND III','SEA IND X','SELURES','SINTRACONST'];
+const SAMPLE = { metadados:{ gerado_em:null }, regras:{ fatores_nivel:F, fator_pj:1.75 }, cargos:[
+  { slug:'agente-controlador-larval', nome:'AGENTE CONTROLADOR LARVAL', tipo:'OPER', opcoes:[
+    ...T6.slice(0,4).map(t => opc(t,'AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS'})),
+    opc('SELURES','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS',sindPcs:'SELURES'}),
+    opc('SINTRACONST','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS'}) ]},
   { slug:'ajudante-de-campo', nome:'AJUDANTE DE CAMPO', tipo:'OPER', opcoes:[
-    opc('SEA GERAL I','AJUCAM-SEA-GERA','SEACES','GERAL',1991.24,'AJUDANTE DE CAMPO',['I','II','III','IV']),
-    opc('SEA IND II','AJUCAM-SEA-INDII','SEACES','INDUSTRIAL II',2204.10,'AJUDANTE DE CAMPO',['I','II','III','IV']),
-    opc('SEA IND III','AJUCAM-SEA-INDIII','SEACES','INDUSTRIAL III',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV']),
-    opc('SEA IND X','AJUCAM-SEA-INDX','SEACES','INDUSTRIAL X',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV']) ]},
+    opc('SEA GERAL I','AJUCAM-SEA-GERA','SEACES','GERAL',1991.24,'AJUDANTE DE CAMPO',['I','II','III','IV'],{atual:{data:'2026-05-01',tipo:'reajuste'}}),
+    opc('SEA IND II','AJUCAM-SEA-INDII','SEACES','INDUSTRIAL II',2204.10,'AJUDANTE DE CAMPO',['I','II','III','IV'],{atual:{data:'2026-05-01',tipo:'reajuste'}}),
+    opc('SEA IND III','AJUCAM-SEA-INDIII','SEACES','INDUSTRIAL III',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV'],{atual:{data:'2026-05-01',tipo:'reajuste'}}),
+    opc('SEA IND X','AJUCAM-SEA-INDX','SEACES','INDUSTRIAL X',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV'],{atual:{data:'2026-05-01',tipo:'reajuste'}}) ]},
   { slug:'executor-lider', nome:'EXECUTOR LIDER', tipo:'OPER', opcoes:[
     opc('SEA GERAL I','EXELID-SEA-GERA','SEACES','GERAL',2459.94,'EXECUTOR LIDER',['I','II','III']),
     opc('SEA IND II','EXELID-SEA-INDII','SEACES','INDUSTRIAL II',2722.91,'EXECUTOR LIDER',['I','II','III']),
     opc('SEA IND III','EXELID-SEA-INDIII','SEACES','INDUSTRIAL III',3192.43,'EXECUTOR LIDER',['I','II','III']),
     opc('SEA IND X','EXELID-SEA-INDX','SEACES','INDUSTRIAL X',2884.19,'EXECUTOR LIDER',['I','II','III']) ]},
-  { slug:'agente-controlador-larval', nome:'AGENTE CONTROLADOR LARVAL', tipo:'OPER', opcoes:[
-    opc('SEA IND X','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS'}),
-    opc('SELURES','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS',sindPcs:'SELURES'}),
-    opc('SINTRACONST','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS',sindPcs:'SINTRACONST'}) ]},
   { slug:'ajudante-pratico', nome:'AJUDANTE PRATICO', tipo:'OPER', opcoes:[
     opc('SEA IND X','AJUPRA-STC-GERA','SINTRACONST','GERAL',2007.97,'AJUDANTE PRATICO',['I','II','III','IV']),
     opc('SINTRACONST','AJUPRA-STC-GERA','SINTRACONST','GERAL',2007.97,'AJUDANTE PRATICO',['I','II','III','IV'],{por:{I:{id:'001'}}}) ]},
+  { slug:'eletricista', nome:'ELETRICISTA', tipo:'OPER', opcoes:[
+    opc('ROD SELURES','OFIMEC-ROD-SELU','SELURES','MECANICA',2636.54,'ELETRICISTA',['I','II','III','IV','V']) ]},
   { slug:'analista-adm', nome:'ANALISTA ADM', tipo:'ADM', opcoes:[
-    /* valores FICTÍCIOS: ilustram um cargo sem CCT e com PJ de valor fixo */
-    opc(null,null,null,null,null,'ANALISTA ADM',['I','III','IV'],{por:{
-      I:{pj:5000,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:5000,esperado:null}]},
-      III:{pj:6000,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:6000,esperado:null}]},
-      IV:{pj:6500,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:6500,esperado:null}]} }}),
-    opc('EMEC',null,null,null,null,'ANALISTA ADM',['II'],{por:{
-      II:{id:'000',pj:5500,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:5500,esperado:null}]} }}) ]}
+    opc(null,null,null,null,null,'ANALISTA ADM',['I','II','III','IV'],{por:{
+      I:{pj:5000,exc:[{campo:'rem_pj',tipo:'valor_fixo'}]}, II:{pj:5500,exc:[{campo:'rem_pj',tipo:'valor_fixo'}]},
+      III:{pj:6000,exc:[{campo:'rem_pj',tipo:'valor_fixo'}]}, IV:{pj:6500,exc:[{campo:'rem_pj',tipo:'valor_fixo'}]} }}) ]},
+  { slug:'coord-oper', nome:'COORD OPER', tipo:'OPER', opcoes:[
+    opc(null,'COORD-EMEC-OPER',null,null,null,'COORD OPER',['I','II','III','IV','V'],{status:'placeholder'}) ]}
 ]};
 
-/* ================================ ESTADO ================================ */
-let DATA = SAMPLE, INDEX = [], sel = null, optIdx = 0, view = 'opcao', metrica = 'clt';
-let fTipo = '', fSind = '', termo = '';
+/* ============================================================
+   Estado e utilitários
+   ============================================================ */
+const P0 = new URLSearchParams(location.search);
+let modo = 'lista';
+try { modo = (P0.get('v') || localStorage.getItem('pcs_modo') || 'lista') === 'tabela' ? 'tabela' : 'lista'; } catch(e){}
+let DATA = null, INDEX = [], PARES = new Map(), sel = null, gIdx = 0, view = 'detalhe', metrica = 'clt';
+let fTipo = '', fSind = '', termo = '', DEMO = false, sortKey = 'nome', sortDir = 1, sugLista = [], sugIdx = -1;
 const $ = id => document.getElementById(id);
 const brl = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
-const money = v => v == null ? '<span class="na">não calculado</span>' : brl.format(v);
+const brl0 = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0});
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const _normAntigo = s => String(s).replace(/[̀-ͯ]/g,'').toLowerCase();
 const ORD = {I:1, II:2, III:3, IV:4, V:5};
-const nivelFaixa = c => { const ns = [...new Set(c.opcoes.flatMap(o => o.niveis.map(n => n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]); return ns.length ? (ns[0]===ns[ns.length-1] ? ns[0] : ns[0]+'–'+ns[ns.length-1]) : '—'; };
+const ROT = {valor_fixo:'valor fixo', fator_individual:'fator próprio', progressao_composta:'progressão composta', formula_propria:'regra própria'};
+const rotuloOpcao = o => o.tabela_salarial || 'Sem tabela definida';
+const rom = n => `<span class="rom">${esc(n)}</span>`;
+const nivelFaixa = c => { const ns=[...new Set(c.opcoes.flatMap(o=>o.niveis.map(n=>n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]); return ns.length?(ns[0]===ns[ns.length-1]?ns[0]:ns[0]+'–'+ns[ns.length-1]):'—'; };
+function metricasCargo(c){
+  const clt=[], pj=[];
+  c.opcoes.forEach(o=>o.niveis.forEach(n=>{ if(n.salario_pcs_clt!=null) clt.push(n.salario_pcs_clt); if(n.rem_pj!=null) pj.push(n.rem_pj); }));
+  return { cltMin:clt.length?Math.min(...clt):null, cltMax:clt.length?Math.max(...clt):null, pjMin:pj.length?Math.min(...pj):null, pjMax:pj.length?Math.max(...pj):null };
+}
+function faixaOpcao(o){ const v=o.niveis.map(n=>n.salario_pcs_clt).filter(x=>x!=null); return v.length?'CLT '+brl0.format(Math.min(...v))+' → '+brl0.format(Math.max(...v)):''; }
+function fmtData(iso){ const d=iso?new Date(iso):null; return d && !isNaN(d) ? d.toLocaleDateString('pt-BR') : ''; }
+function celula(v, status){
+  if (v != null) return brl.format(v);
+  if (status === 'placeholder') return '<span class="na">a definir</span>';
+  if (status === 'sem_cct') return '<span class="na">sem CCT</span>';
+  return '<span class="na">—</span>';
+}
+function celulaTxt(v, status){ return v != null ? brl.format(v) : (status==='placeholder' ? 'a definir' : status==='sem_cct' ? 'sem CCT' : '—'); }
+function selos(n, campo){ return (n.excecoes||[]).filter(e=>e.campo===campo).map(e=>`<span class="selo selo-warn" title="Exceção à regra padrão">${esc(ROT[e.tipo]||e.tipo)}</span>`).join(''); }
+function toast(msg){ const t=document.createElement('div'); t.className='toast-msg'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+const subTxt = o => esc([o._par.nome, o.area_cct].filter(Boolean).join(' · ') || 'sem sindicato vinculado');
 
-function construirIndice() {
-  INDEX = DATA.cargos.map(c => {
-    const partes = [c.nome, c.tipo];
-    c.opcoes.forEach(o => { partes.push(o.tabela_salarial, o.id_cct, o.sindicato, o.sindicato_cct, o.sindicato_pcs, o.area_cct);
-      o.niveis.forEach(n => partes.push(n.titulo, n.titulo_reduzido, n.id_cargo)); });
-    return { c, texto: norm(partes.filter(Boolean).join(' | ')) };
+function assinatura(o){
+  return JSON.stringify([o.id_cct||'', o.sindicato||'', !!o.paradigma, o.area_cct||'',
+    o.niveis.map(n=>[n.nivel,n.salario_cct,n.salario_pcs_clt,n.rem_pj,n.status_salario_cct,(n.excecoes||[]).map(e=>e.campo+':'+e.tipo).join(',')])]);
+}
+function agrupar(opcoes){
+  const m = new Map();
+  opcoes.forEach(o => { const k=assinatura(o); if(!m.has(k)) m.set(k,{opcoes:[],rep:o}); m.get(k).opcoes.push(o); });
+  return [...m.values()];
+}
+
+/* ============================================================
+   Carga dos dados
+   ============================================================ */
+function carregar(d, demo){
+  DATA = d; DEMO = !!demo; sel = null; gIdx = 0; view = 'detalhe'; fTipo = ''; fSind = ''; termo = ''; $('q').value = ''; $('searchbox').classList.remove('tem'); fecharSug();
+  PARES = new Map();
+  DATA.cargos.forEach(c => {
+    c.opcoes.forEach(o => { o._par = partes(o); });
+    c._grupos = agrupar(c.opcoes); c._m = metricasCargo(c);
+    const vistos = new Map(); c.opcoes.forEach(o => { if (o._par.key && !vistos.has(o._par.key)) vistos.set(o._par.key, o._par); }); c._pars = [...vistos.values()];
+    c._pars.forEach(p => { if (!PARES.has(p.key)) PARES.set(p.key, p); });
   });
-  const tipos = [...new Set(DATA.cargos.map(c => c.tipo).filter(Boolean))].sort();
-  $('chipsTipo').innerHTML = ['', ...tipos].map(t => `<button type="button" class="chip" data-tipo="${esc(t)}" aria-pressed="${fTipo===t}">${t ? esc(t) : 'Todos os tipos'}</button>`).join('');
-  const sinds = [...new Set(DATA.cargos.flatMap(c => c.opcoes.map(o => o.sindicato)).filter(Boolean))].sort();
-  $('selSind').innerHTML = '<option value="">Todos os sindicatos</option>' + sinds.map(s => `<option ${fSind===s?'selected':''}>${esc(s)}</option>`).join('');
+  calcularEscala();
+  $('demoAviso').hidden = !DEMO;
+  aplicarModo();
+  construirIndice(); renderLista(); renderDetalhe(); renderRodape(); montarAjuda(); sugestoes();
+  const h=(location.hash||'').slice(1); if (h && DATA.cargos.some(c=>c.slug===h)) selecionar(h,{semHash:true});
+}
+function construirIndice(){
+  INDEX = DATA.cargos.map(c => {
+    const p=[c.nome,c.tipo];
+    c.opcoes.forEach(o=>{ p.push(o.tabela_salarial,o.id_cct,o.sindicato,o.sindicato_cct,o.sindicato_pcs,o.area_cct,o._par.nome); o.niveis.forEach(n=>p.push(n.titulo,n.titulo_reduzido,n.id_cargo)); });
+    return { c, texto: norm(p.filter(Boolean).join(' | ')) };
+  });
+  const tipos=[...new Set(DATA.cargos.map(c=>c.tipo).filter(Boolean))].sort();
+  $('chipsTipo').innerHTML=['',...tipos].map(t=>`<button type="button" class="chip" data-tipo="${esc(t)}" aria-pressed="${fTipo===t}">${t?esc(t):'Todos'}</button>`).join('');
+  $('chipsSind').innerHTML=`<button type="button" class="chip" data-par="" aria-pressed="${fSind===''}">Todos</button>`+
+    [...PARES.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(p=>`<button type="button" class="chip-sind" data-par="${esc(p.key)}" aria-pressed="${fSind===p.key}" title="${esc(papeisTxt(p))}"><span class="par par-sm">${p.cat?tile(p.cat):''}${p.pat?tile(p.pat):''}</span>${esc(p.nome)}</button>`).join('');
+}
+function sincChips(){
+  [...$('chipsTipo').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tipo===fTipo)));
+  [...$('chipsSind').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.par===fSind)));
+}
+function sugestoes(){
+  const top=[...DATA.cargos].sort((a,b)=>b.opcoes.length-a.opcoes.length).slice(0,4);
+  $('sugestoes').innerHTML = top.length ? '<span>Experimente:</span>'+top.map(c=>`<button type="button" class="sug" data-sug="${esc(c.nome)}">${esc(c.nome.toLowerCase())}</button>`).join('') : '';
+}
+function renderRodape(){
+  const m=DATA.metadados||{}; const d=fmtData(m.gerado_em);
+  $('rodape').innerHTML=`<span>Grupo Emec · Plano de Cargos e Salários 2026</span><span>${d?'Dados atualizados em '+d:''}</span>`;
 }
 
-function realce(texto, termos) {
-  let h = esc(texto);
-  termos.forEach(t => { if (t.length < 2) return;
-    const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'ig'); h = h.replace(re, '<mark>$1</mark>'); });
+/* ============================================================
+   Modo (lista / tabela), filtros e gaveta
+   ============================================================ */
+function aplicarModo(){
+  $('shell').classList.toggle('modo-tabela', modo==='tabela');
+  document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.modo===modo)));
+  $('results').hidden = modo==='tabela';
+  $('tabelaWrap').hidden = modo!=='tabela';
+}
+function setModo(m){
+  modo=m; try{ localStorage.setItem('pcs_modo',m); }catch(e){}
+  aplicarModo();
+  if (m!=='tabela') fecharDrawer();
+  renderLista();
+}
+function abrirDrawer(){ $('detail').classList.add('aberto'); $('drawerFundo').classList.add('aberto'); document.body.style.overflow='hidden'; $('detail').focus({preventScroll:true}); }
+function fecharDrawer(){ $('detail').classList.remove('aberto'); $('drawerFundo').classList.remove('aberto'); document.body.style.overflow=''; }
+function renderFiltrosAtivos(){
+  const a=[];
+  if (fTipo) a.push(`<button type="button" class="chip-ativo" data-clear="tipo" aria-label="Remover filtro ${esc(fTipo)}">${esc(fTipo)} ✕</button>`);
+  if (fSind && PARES.has(fSind)) a.push(`<button type="button" class="chip-ativo" data-clear="sind" aria-label="Remover filtro ${esc(PARES.get(fSind).nome)}">${esc(PARES.get(fSind).nome)} ✕</button>`);
+  $('filtrosAtivos').innerHTML=a.join('');
+  const n=a.length, b=$('nFiltros'); b.hidden=!n; b.textContent=n;
+}
+
+/* ============================================================
+   Resultados em tempo real (abaixo do campo de busca)
+   ============================================================ */
+function realce(texto, termos){
+  let h=esc(texto);
+  termos.forEach(t=>{ if(t.length<2) return; const re=new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'); h=h.replace(re,'<mark>$1</mark>'); });
   return h;
 }
-
-function filtrar() {
-  const termos = norm(termo).split(/\s+/).filter(Boolean);
-  return INDEX.filter(({c, texto}) =>
-    (!fTipo || c.tipo === fTipo) &&
-    (!fSind || c.opcoes.some(o => o.sindicato === fSind)) &&
-    termos.every(t => texto.includes(t))).map(x => x.c);
+function filtrar(){
+  const termos=norm(termo).split(/\s+/).filter(Boolean);
+  return INDEX.filter(({c,texto})=>(!fTipo||c.tipo===fTipo)&&(!fSind||c.opcoes.some(o=>o._par.key===fSind))&&termos.every(t=>texto.includes(t))).map(x=>x.c);
+}
+function abrirSug(){ $('sugBox').hidden=false; $('q').setAttribute('aria-expanded','true'); }
+function fecharSug(){ $('sugBox').hidden=true; $('q').setAttribute('aria-expanded','false'); $('q').removeAttribute('aria-activedescendant'); sugIdx=-1; }
+function marcarSug(i){
+  sugIdx=i;
+  [...$('sugBox').querySelectorAll('.sug-item')].forEach((el,j)=>{ el.setAttribute('aria-selected',String(j===i)); if(j===i) el.scrollIntoView({block:'nearest'}); });
+  if (i>=0) $('q').setAttribute('aria-activedescendant','sug-'+i); else $('q').removeAttribute('aria-activedescendant');
+}
+function atualizarSug(lista, termos){
+  if (!termo.trim()) { fecharSug(); return; }
+  const box=$('sugBox'); sugLista=lista.slice(0,8); sugIdx=-1;
+  if (!lista.length) { box.innerHTML=`<div class="sug-vazio">Nenhum cargo encontrado para “${esc(termo)}”.</div>`; abrirSug(); return; }
+  box.innerHTML=sugLista.map((c,i)=>{
+    const m=c._m, nT=c.opcoes.length;
+    return `<div class="sug-item" role="option" id="sug-${i}" data-i="${i}" aria-selected="false">
+      <div class="sug-main"><span class="nm">${realce(c.nome,termos)}</span><span class="tipo tipo-${esc((c.tipo||'').toLowerCase())}">${esc(c.tipo||'—')}</span></div>
+      <div class="sug-sub">${nT} ${nT===1?'tabela':'tabelas'} · níveis ${nivelFaixa(c)}${c._pars.length?' · '+esc(c._pars.map(p=>p.nome).join(', ')):''}</div>
+      <div class="sug-faixa">${m.cltMin!=null?brl0.format(m.cltMin)+' – '+brl0.format(m.cltMax):'a definir'}</div></div>`;
+  }).join('')+`<div class="sug-foot"><span>${lista.length} ${lista.length===1?'cargo encontrado':'cargos encontrados'} · ↑↓ navegar · Enter abrir</span>${lista.length>8?`<button type="button" class="sug-todos" id="sugTodos">Ver todos ↓</button>`:''}</div>`;
+  abrirSug();
+}
+function pickSug(i){
+  const c=sugLista[i]; if(!c) return;
+  fecharSug(); selecionar(c.slug);
+  if (modo!=='tabela') $('detail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function renderLista() {
-  const lista = filtrar(), termos = norm(termo).split(/\s+/).filter(Boolean);
-  $('count').textContent = lista.length + (lista.length === 1 ? ' cargo encontrado' : ' cargos encontrados');
-  $('results').innerHTML = lista.length ? lista.map(c => {
-    const nOp = c.opcoes.length;
-    return `<li><button type="button" data-slug="${esc(c.slug)}" ${sel && sel.slug===c.slug ? 'aria-current="true"' : ''}>
-      <div class="nm">${realce(c.nome, termos)} <span class="badge">${esc(c.tipo || '—')}</span></div>
-      <div class="meta">${nOp} ${nOp===1?'opção':'opções'} · níveis ${nivelFaixa(c)}</div></button></li>`;
-  }).join('') : '<li style="padding:16px;color:var(--muted);font-size:14px">Nenhum cargo encontrado. Tente outro termo ou limpe os filtros.</li>';
+/* ============================================================
+   Lista e tabela de cargos
+   ============================================================ */
+const num = (x,y,d)=>{ if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return d*(x-y); };
+const porNome = (a,b)=>a.nome.localeCompare(b.nome,'pt-BR');
+const SORTS = {
+  nome:(a,b,d)=>d*porNome(a,b),
+  tipo:(a,b,d)=>d*((a.tipo||'').localeCompare(b.tipo||'')) || porNome(a,b),
+  sind:(a,b,d)=>d*(((a._pars[0]||{}).nome||'').localeCompare(((b._pars[0]||{}).nome||''),'pt-BR')) || porNome(a,b),
+  tab:(a,b,d)=>d*(a.opcoes.length-b.opcoes.length) || porNome(a,b),
+  clt:(a,b,d)=>num(a._m.cltMin,b._m.cltMin,d) || porNome(a,b),
+  pj:(a,b,d)=>num(a._m.pjMin,b._m.pjMin,d) || porNome(a,b)
+};
+const rng = (a,b)=> a==null ? '<span class="na">—</span>' : (a===b ? brl0.format(a) : brl0.format(a)+' – '+brl0.format(b));
+const parsLinha = (c,max) => c._pars.slice(0,max).map(p=>parHtmlDe(p,true)).join('') + (c._pars.length>max?`<span class="na">+${c._pars.length-max}</span>`:'');
+function renderLista(){
+  const lista=filtrar(), termos=norm(termo).split(/\s+/).filter(Boolean);
+  renderFiltrosAtivos();
+  atualizarSug(lista, termos);
+  $('count').textContent = lista.length + (lista.length===1?' cargo encontrado':' cargos encontrados');
+  if (modo==='tabela') { renderTabela(lista, termos); return; }
+  $('results').innerHTML = lista.length ? lista.map(c=>{
+    const nT=c.opcoes.length, m=c._m;
+    return `<li><button type="button" class="item" data-slug="${esc(c.slug)}" ${sel&&sel.slug===c.slug?'aria-current="true"':''}>
+      <span class="item-top"><span class="nm">${realce(c.nome,termos)}</span><span class="tipo tipo-${esc((c.tipo||'').toLowerCase())}">${esc(c.tipo||'—')}</span></span>
+      <span class="item-meta">${nT} ${nT===1?'tabela salarial':'tabelas salariais'} · níveis ${nivelFaixa(c)}</span>
+      <span class="item-faixa">${m.cltMin!=null?'CLT '+brl0.format(m.cltMin)+' – '+brl0.format(m.cltMax):'valores a definir'}</span>
+      ${c._pars.length?`<span class="item-pars">${parsLinha(c,2)}</span>`:''}</button></li>`;
+  }).join('') : '<li style="padding:18px 16px;color:var(--muted);font-size:14px">Nenhum cargo encontrado. Tente outro termo ou limpe os filtros.</li>';
 }
-
-function selecionar(slug, manterOpcao) {
-  sel = DATA.cargos.find(c => c.slug === slug) || null;
-  if (!manterOpcao) { optIdx = 0; view = 'opcao'; }
-  try { if (sel) history.replaceState(null, '', '#' + slug); } catch (e) {}
+function renderTabela(lista, termos){
+  const ord=[...lista].sort((a,b)=>SORTS[sortKey](a,b,sortDir));
+  const th=(k,t,cls)=>`<th scope="col" class="${cls||''}" aria-sort="${sortKey===k?(sortDir>0?'ascending':'descending'):'none'}"><button type="button" class="th-b" data-sort="${k}">${t}<span class="seta" aria-hidden="true">${sortKey===k?(sortDir>0?'▲':'▼'):''}</span></button></th>`;
+  const linhas=ord.map(c=>{
+    const m=c._m;
+    return `<tr tabindex="0" data-slug="${esc(c.slug)}" class="${sel&&sel.slug===c.slug?'sel':''}">
+      <td class="t-nome">${realce(c.nome,termos)}</td>
+      <td><span class="tipo tipo-${esc((c.tipo||'').toLowerCase())}">${esc(c.tipo||'—')}</span></td>
+      <td><div class="sinds">${c._pars.length?parsLinha(c,2):'<span class="na">—</span>'}</div></td>
+      <td class="num">${c.opcoes.length}</td><td>${nivelFaixa(c)}</td>
+      <td class="num faixa-num">${rng(m.cltMin,m.cltMax)}</td><td class="num">${rng(m.pjMin,m.pjMax)}</td></tr>`;
+  }).join('');
+  $('tabelaWrap').innerHTML=`<div class="tabela-scroll"><table class="cargos"><thead><tr>${th('nome','Cargo')}${th('tipo','Tipo')}${th('sind','Sindicatos')}${th('tab','Tabelas','num')}<th scope="col"><span class="th-b" style="cursor:default">Níveis</span></th>${th('clt','Salário CLT','num')}${th('pj','Rem. PJ','num')}</tr></thead>
+    <tbody>${linhas||'<tr><td colspan="7" style="padding:18px 16px;color:var(--muted)">Nenhum cargo encontrado. Tente outro termo ou limpe os filtros.</td></tr>'}</tbody></table></div>`;
+}
+function selecionar(slug, op={}){
+  sel = DATA.cargos.find(c=>c.slug===slug) || null;
+  gIdx = 0; view = 'detalhe';
+  if (sel && !op.semHash) { try { history.replaceState(null,'','#'+slug); } catch(e){} }
   renderLista(); renderDetalhe();
+  if (sel && modo==='tabela') abrirDrawer();
+  else if (sel && !FORCAR_DEMO && window.matchMedia('(max-width:900px)').matches) $('detail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-const ROT_EXC = { valor_fixo:'valor fixo', fator_individual:'fator próprio', progressao_composta:'progressão composta', formula_propria:'fórmula própria' };
-function tagFor(n, campo) {
-  return (n.excecoes || []).filter(e => e.campo === campo).map(e =>
-    `<div><span class="badge warn" title="Exceção à regra padrão (${esc(e.tipo)})">${esc(ROT_EXC[e.tipo] || e.tipo)}</span></div>`).join('');
+/* ============================================================
+   Detalhe do cargo
+   ============================================================ */
+/* escala de calor: do salário mínimo nacional (frio) ao maior salário CLT da tabela (quente) */
+const SALARIO_MINIMO_PADRAO = 1621;   // salário mínimo nacional 2026 (confirmar); pode vir de DATA.regras.salario_minimo
+const EXPOENTE_CALOR = 0.5;           // 1 = escala linear; menor que 1 espalha melhor as cores nos salários mais baixos
+const CALOR = [[0,[43,108,176]],[.2,[20,167,165]],[.4,[141,198,63]],[.6,[227,193,31]],[.8,[238,138,26]],[1,[198,40,40]]];
+let ESC = {min:SALARIO_MINIMO_PADRAO, max:SALARIO_MINIMO_PADRAO+1};
+function calcularEscala(){
+  const r=(DATA&&DATA.regras)||{};
+  const min=Number(r.salario_minimo)>0?Number(r.salario_minimo):SALARIO_MINIMO_PADRAO;
+  let max=0; DATA.cargos.forEach(c=>c.opcoes.forEach(o=>o.niveis.forEach(n=>{ if(n.salario_pcs_clt!=null && n.salario_pcs_clt>max) max=n.salario_pcs_clt; })));
+  ESC={min, max:max>min?max:min+1};
+  document.documentElement.style.setProperty('--calor','linear-gradient(90deg,'+CALOR.map(([t,c])=>`rgb(${c.join(',')}) ${t*100}%`).join(',')+')');
 }
-function rotuloOpcao(o) { return o.tabela_salarial || 'Sem tabela definida'; }
-function subOpcao(o) { return [o.sindicato, o.area_cct].filter(Boolean).join(' · ') || 'sindicato não encontrado'; }
-
-function renderDetalhe() {
-  const el = $('detail');
-  if (!sel) { el.innerHTML = '<div class="empty"><strong>Selecione um cargo</strong><br>Use a busca ao lado para encontrar o cargo e ver os salários por nível.</div>'; return; }
-  const o = sel.opcoes[optIdx] || sel.opcoes[0];
-  const multi = sel.opcoes.length > 1;
-  let h = `<h2>${esc(sel.nome)} <span class="badge">${esc(sel.tipo || '—')}</span></h2>
-    <div class="sub">${sel.opcoes.length} ${sel.opcoes.length===1?'opção de tabela salarial':'opções de tabela salarial'} · níveis ${nivelFaixa(sel)}</div>`;
-  if (multi) {
-    h += `<div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-view="opcao" aria-selected="${view==='opcao'}">Por opção</button>
-      <button class="tab" role="tab" data-view="comparar" aria-selected="${view==='comparar'}">Comparar opções</button></div>`;
+function corCalor(v){
+  let t=(v-ESC.min)/(ESC.max-ESC.min); t=Math.max(0,Math.min(1,t)); t=Math.pow(t,EXPOENTE_CALOR);
+  for (let i=1;i<CALOR.length;i++){
+    if (t<=CALOR[i][0]){ const [t0,c0]=CALOR[i-1], [t1,c1]=CALOR[i], k=(t-t0)/(t1-t0); return 'rgb('+c0.map((x,j)=>Math.round(x+(c1[j]-x)*k)).join(',')+')'; }
   }
-  if (view === 'comparar' && multi) h += renderComparar(); else h += renderOpcao(o, multi);
-  el.innerHTML = h;
+  return 'rgb('+CALOR[CALOR.length-1][1].join(',')+')';
 }
-
-function renderOpcao(o, multi) {
-  let h = '';
-  if (multi) {
-    h += '<p class="optlabel">Tabela salarial</p><div class="opts">' + sel.opcoes.map((x,i) =>
-      `<button type="button" class="opt" data-opt="${i}" aria-pressed="${i===optIdx}">${esc(rotuloOpcao(x))}<small>${esc(subOpcao(x))}</small></button>`).join('') + '</div>';
-  }
-  h += `<dl class="info">
-    <div><dt>Tabela salarial</dt><dd>${esc(rotuloOpcao(o))}</dd></div>
-    <div><dt>Sindicato</dt><dd>${esc(o.sindicato || '—')}</dd></div>
-    <div><dt>Área</dt><dd>${esc(o.area_cct || '—')}</dd></div>
-    <div><dt>Id CCT</dt><dd>${esc(o.id_cct || '—')}</dd></div></dl>`;
-  if (o.paradigma) h += `<p class="note"><strong>Paradigma:</strong> cargo vinculado ao sindicato ${esc(o.sindicato_pcs)}; os salários seguem a tabela do ${esc(o.sindicato_cct)} (${esc(o.cargo_funcao_cct || o.id_cct)}).</p>`;
-  if (!o.id_cct) h += `<p class="note warn">Cargo <strong>sem convenção coletiva (CCT)</strong> vinculada: o Salário CCT e o valor calculado ficam a definir.</p>`;
-  else if (!o.sindicato_cct) h += `<p class="note warn">O Id CCT <strong>${esc(o.id_cct)}</strong> não foi encontrado na tabela de sindicatos; o Salário CCT e o valor calculado não estão disponíveis.</p>`;
-  if (o.obs_cct) h += `<p class="note">${esc(o.obs_cct)}</p>`;
-  h += `<div class="scroll"><table><thead><tr><th>Nível</th><th>Título</th><th class="num">Salário CCT</th><th class="num">Salário PCS (CLT)</th><th class="num">Rem. PJ</th></tr></thead><tbody>` +
-    o.niveis.map(n => {
-      const rd = n.titulo_reduzido ? `Reduzido: ${esc(n.titulo_reduzido)} (${n.titulo_reduzido.length}/30)` : '';
-      const idc = n.id_cargo ? ` · Id Cargo ${esc(n.id_cargo)}` : '';
-      return `<tr><td class="nivel">${esc(n.nivel)}</td>
-        <td>${esc(n.titulo)}<div class="t2">${rd}${idc}</div></td>
-        <td class="num">${n.salario_cct == null ? (n.status_salario_cct==='placeholder' ? '<span class="badge warn">a definir</span>' : money(null)) : brl.format(n.salario_cct)}</td>
-        <td class="num clt">${money(n.salario_pcs_clt)}${tagFor(n,'salario_pcs_clt')}</td>
-        <td class="num">${money(n.rem_pj)}${tagFor(n,'rem_pj')}</td></tr>`;
-    }).join('') + '</tbody></table></div>';
+/* barra dividida em tantos segmentos quantos forem os níveis; preenche até o nível da linha, cada segmento na cor do seu salário */
+function posCalor(v){ let t=(v-ESC.min)/(ESC.max-ESC.min); t=Math.max(0,Math.min(1,t)); return Math.pow(t,EXPOENTE_CALOR); }
+/* termômetro: cada nível de cada cargo enche da esquerda (salário mínimo, frio) até a posição do seu salário na escala do plano */
+function termometro(ns,k){
+  const v=ns[k].salario_pcs_clt; if (v==null) return '';
+  const pct=Math.max(3,Math.round(posCalor(v)*1000)/10);
+  return `<div class="termo" title="${esc(brl.format(v))} na escala de ${esc(brl0.format(ESC.min))} (salário mínimo) a ${esc(brl0.format(ESC.max))} (maior salário da tabela)" aria-hidden="true"><span style="width:${pct}%;background-size:${(10000/pct).toFixed(1)}% 100%"></span></div>`;
+}
+const segBar = termometro;
+function escalaHtml(){
+  const grad='linear-gradient(90deg,'+CALOR.map(([t,c])=>`rgb(${c.join(',')}) ${t*100}%`).join(',')+')';
+  return `<div class="escala"><span>${brl0.format(ESC.min)}<br><small>salário mínimo</small></span><i style="background:${grad}"></i><span style="text-align:right">${brl0.format(ESC.max)}<br><small>maior salário da tabela</small></span></div>`;
+}
+function tabelaNiveis(o){
+  const ns=o.niveis, max=Math.max(0,...ns.map(n=>n.salario_pcs_clt||0)); let ant=null;
+  const linhas=ns.map((n,idx)=>{
+    const v=n.salario_pcs_clt;
+    const delta=(v!=null&&ant!=null&&ant>0)?(v/ant-1)*100:null; if(v!=null) ant=v;
+    const barra=(v!=null)?segBar(ns,idx):'';
+    const dTxt=delta!=null?`<div class="delta">${delta>=0?'+':''}${delta.toFixed(1).replace('.',',')}% sobre o nível anterior</div>`:'';
+    const len=(n.titulo_reduzido||'').length;
+    const idc=n.id_cargo?` · Id Cargo ${esc(n.id_cargo)}`:'';
+    return `<tr><th scope="row" class="nivel">${rom(n.nivel)}</th>
+      <td>${esc(n.titulo)}<div class="t2">Reduzido: ${esc(n.titulo_reduzido)} <span class="cnt ${len>30?'alto':''}">(${len}/30)</span>${idc}</div></td>
+      <td class="num">${celula(n.salario_cct,n.status_salario_cct)}</td>
+      <td class="num clt">${celula(v,n.status_salario_cct)}${selos(n,'salario_pcs_clt')}${barra}${dTxt}</td>
+      <td class="num">${celula(n.rem_pj,n.status_salario_cct)}${selos(n,'rem_pj')}</td></tr>`;
+  }).join('');
+  return `<div class="scroll"><table class="niveis"><thead><tr><th>Nível</th><th>Título</th><th class="num">Salário CCT</th><th class="num">Salário PCS (CLT)</th><th class="num">Rem. PJ</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+function tituloGrupo(g){ const nomes=g.opcoes.map(rotuloOpcao); return nomes.length>3?nomes.slice(0,3).join(' · ')+` +${nomes.length-3}`:nomes.join(' · '); }
+function seletorGrupos(grupos){
+  return '<p class="rotulo" style="margin-top:4px">Valores por tabela salarial</p><div class="grupos">'+grupos.map((g,i)=>{
+    const f=faixaOpcao(g.rep);
+    return `<button type="button" class="grupo" data-g="${i}" aria-pressed="${i===gIdx}"><span class="g-tit">${esc(tituloGrupo(g))}</span><span class="g-sub">${subTxt(g.rep)}</span>${f?`<span class="g-faixa">${esc(f)}</span>`:''}</button>`;
+  }).join('')+'</div>';
+}
+function infoGrupo(g){
+  const o=g.rep, at=o.ultima_atualizacao;
+  const atTxt=at&&at.data?`${fmtData(at.data)} · ${at.tipo==='reajuste'?'reajuste':'ajuste manual'}`:'';
+  let h=`<p class="rotulo" style="margin-top:0">${g.opcoes.length>1?`Mesmos valores em ${g.opcoes.length} tabelas salariais`:'Tabela salarial'}</p>
+    <div class="tabelas">${g.opcoes.map(x=>`<span class="tchip">${esc(rotuloOpcao(x))}</span>`).join('')}</div>
+    <dl class="info">
+    <div><dt>Sindicatos da convenção</dt><dd>${esc(o._par.nome||'—')}</dd>${o._par.key?`<div class="t2">${esc(papeisTxt(o._par))}</div>`:''}</div>
+    <div><dt>Área</dt><dd>${esc(o.area_cct||'—')}</dd></div>
+    <div><dt>Id CCT</dt><dd>${esc(o.id_cct||'—')}</dd></div>
+    ${atTxt?`<div><dt>Última atualização</dt><dd>${esc(atTxt)}</dd></div>`:''}</dl>`;
+  if (o.paradigma) h+=`<p class="nota"><strong>Paradigma:</strong> cargo vinculado ao sindicato ${esc(o.sindicato_pcs)}; os salários seguem a tabela do ${esc(o.sindicato_cct)}${o.cargo_funcao_cct?' ('+esc(o.cargo_funcao_cct)+')':''}.</p>`;
+  if (!o.id_cct) h+=`<p class="nota warn">Cargo <strong>sem convenção coletiva (CCT)</strong> vinculada: o Salário CCT e o valor calculado ficam a definir.</p>`;
+  else if (!o.sindicato_cct) h+=`<p class="nota warn">Os valores deste cargo estão <strong>a definir</strong>: a tabela sindical <strong>${esc(o.id_cct)}</strong> ainda não tem salário válido.</p>`;
+  if (o.obs_cct) h+=`<p class="nota">${esc(o.obs_cct)}</p>`;
   return h;
 }
-
-function renderComparar() {
-  const niveis = [...new Set(sel.opcoes.flatMap(o => o.niveis.map(n => n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]);
-  const campo = {clt:'salario_pcs_clt', pj:'rem_pj', cct:'salario_cct'}[metrica];
-  let h = `<div class="metrics">${[['clt','Salário PCS (CLT)'],['pj','Rem. PJ'],['cct','Salário CCT']].map(([k,t]) =>
-    `<button type="button" class="chip" data-metrica="${k}" aria-pressed="${metrica===k}">${t}</button>`).join('')}</div>`;
-  h += `<div class="scroll"><table><thead><tr><th>Opção</th>${niveis.map(n => `<th class="num">Nível ${n}</th>`).join('')}</tr></thead><tbody>` +
-    sel.opcoes.map((o,i) => `<tr class="${i===optIdx?'hl':''}"><td class="cell-click" data-goopt="${i}"><strong>${esc(rotuloOpcao(o))}</strong><div class="t2">${esc(subOpcao(o))}</div></td>` +
-      niveis.map(n => { const x = o.niveis.find(z => z.nivel === n); return `<td class="num">${x && x[campo] != null ? brl.format(x[campo]) : '<span class="na">—</span>'}</td>`; }).join('') + '</tr>').join('') +
-    '</tbody></table></div><p class="sub" style="margin-top:10px">Clique em uma opção para ver o detalhe.</p>';
+function renderDetalhe(){
+  const el=$('detail');
+  if (!sel) { el.innerHTML=renderVazio(); return; }
+  const grupos=sel._grupos, g=grupos[Math.min(gIdx,grupos.length-1)];
+  const nT=sel.opcoes.length;
+  let h=`<div class="cargo-head"><div class="ch-left">
+      <p class="kicker">Cargo · ${esc(sel.tipo||'—')}</p><h2>${esc(sel.nome)}</h2>
+      <p class="sub">${nT} ${nT===1?'tabela salarial':'tabelas salariais'}${grupos.length<nT?` · ${grupos.length} ${grupos.length===1?'conjunto':'conjuntos'} de valores`:''} · níveis ${nivelFaixa(sel)}</p>
+      <div class="acoes">
+        <button type="button" class="btn-acao prim" id="btnPdf" title="Abre a janela de impressão: escolha “Salvar como PDF”"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6m-3-3 3 3 3-3"/></svg>Salvar PDF</button>
+        <button type="button" class="btn-acao drawer-fechar" id="btnFechar" aria-label="Fechar detalhe">✕ Fechar</button>
+      </div></div>${convHtml(g.rep)}</div>`;
+  if (grupos.length>1) h+=`<div class="tabs" role="tablist"><button class="tab" role="tab" data-view="detalhe" aria-selected="${view==='detalhe'}">Detalhe</button><button class="tab" role="tab" data-view="comparar" aria-selected="${view==='comparar'}">Comparar</button></div>`;
+  else h+='<div style="height:14px"></div>';
+  if (view==='comparar' && grupos.length>1) h+=renderComparar(grupos);
+  else { if (grupos.length>1) h+=seletorGrupos(grupos); h+=infoGrupo(g)+tabelaNiveis(g.rep)+'<p class="legenda">Valores mensais em reais. CLT = Salário CCT × fator do nível; PJ = CLT × fator PJ. Veja “Como ler os dados”.</p>'+escalaHtml(); }
+  el.innerHTML=h;
+}
+function renderComparar(grupos){
+  const niveis=[...new Set(sel.opcoes.flatMap(o=>o.niveis.map(n=>n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]);
+  const campo={clt:'salario_pcs_clt',pj:'rem_pj',cct:'salario_cct'}[metrica];
+  const vals=grupos.flatMap(g=>g.rep.niveis.map(n=>n[campo])).filter(v=>v!=null);
+  const mn=vals.length?Math.min(...vals):0, mx=vals.length?Math.max(...vals):0;
+  const heat=v=>{ if(v==null||mx===mn) return ''; const a=((v-mn)/(mx-mn)); return `background:rgba(43,154,63,${(0.06+a*0.30).toFixed(2)})`; };
+  let h=`<div class="metricas">${[['clt','Salário PCS (CLT)'],['pj','Rem. PJ'],['cct','Salário CCT']].map(([k,t])=>`<button type="button" class="chip" data-metrica="${k}" aria-pressed="${metrica===k}">${t}</button>`).join('')}</div>`;
+  h+=`<div class="scroll"><table class="niveis"><thead><tr><th>Tabelas salariais</th>${niveis.map(n=>`<th class="num">Nível ${n}</th>`).join('')}</tr></thead><tbody>`+
+    grupos.map((g,i)=>`<tr class="cmp-click ${i===gIdx?'hl':''}" data-goto="${i}" title="Ver detalhe"><th scope="row" style="text-transform:none;letter-spacing:0;font:700 13.5px var(--font-body);color:var(--ink);width:auto">${esc(tituloGrupo(g))}<div class="t2" style="font-weight:400">${subTxt(g.rep)}</div></th>`+
+      niveis.map(n=>{ const x=g.rep.niveis.find(z=>z.nivel===n); const v=x?x[campo]:null; return `<td class="num" style="${heat(v)}">${v!=null?brl.format(v):'<span class="na">—</span>'}</td>`; }).join('')+'</tr>').join('')+
+    '</tbody></table></div><p class="legenda">Tabelas com valores idênticos aparecem agrupadas na mesma linha. Clique em uma linha para ver o detalhe.</p>';
   return h;
 }
-
-/* ============================== EVENTOS ============================== */
-$('q').addEventListener('input', e => { termo = e.target.value; renderLista(); });
-$('q').addEventListener('keydown', e => { if (e.key === 'ArrowDown') { const b = document.querySelector('#results button'); if (b) { e.preventDefault(); b.focus(); } }
-  if (e.key === 'Enter') { const b = document.querySelector('#results button'); if (b) b.click(); } });
-$('selSind').addEventListener('change', e => { fSind = e.target.value; renderLista(); });
-$('chipsTipo').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b) return; fTipo = b.dataset.tipo;
-  [...$('chipsTipo').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === fTipo)); renderLista(); });
-$('results').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) selecionar(b.dataset.slug); });
-$('results').addEventListener('keydown', e => { const b = e.target.closest('button'); if (!b) return;
-  const li = b.parentElement; const alvo = e.key === 'ArrowDown' ? li.nextElementSibling : e.key === 'ArrowUp' ? li.previousElementSibling : null;
-  if (alvo) { e.preventDefault(); const nb = alvo.querySelector('button'); if (nb) nb.focus(); } else if (e.key === 'ArrowUp') $('q').focus(); });
-$('detail').addEventListener('click', e => {
-  const t = e.target.closest('[data-view],[data-opt],[data-metrica],[data-goopt]'); if (!t) return;
-  if (t.dataset.view) view = t.dataset.view;
-  if (t.dataset.opt !== undefined) optIdx = +t.dataset.opt;
-  if (t.dataset.metrica) metrica = t.dataset.metrica;
-  if (t.dataset.goopt !== undefined) { optIdx = +t.dataset.goopt; view = 'opcao'; }
-  renderDetalhe(); });
-
-function carregar(dados, rotulo, producao) {
-  DATA = dados; sel = null; optIdx = 0; view = 'opcao'; fTipo = ''; fSind = ''; termo = ''; $('q').value = '';
-  construirIndice(); renderLista(); renderDetalhe();
-  const m = dados.metadados || {};
-  const dt = m.gerado_em ? new Date(m.gerado_em) : null;
-  const dataTxt = dt && !isNaN(dt) ? dt.toLocaleDateString('pt-BR') : '';
-  $('bannerTxt').textContent = rotulo + (m.total_cargos ? ` · ${m.total_cargos} cargos` : '') + (dataTxt ? ` · atualizado em ${dataTxt}` : '');
-  $('banner').classList.toggle('prod', !!producao);
-  const h = (location.hash || '').slice(1); if (h && DATA.cargos.some(c => c.slug === h)) selecionar(h);
+function renderVazio(){
+  const nC=DATA.cargos.length, nT=DATA.cargos.reduce((a,c)=>a+c.opcoes.length,0), nN=DATA.cargos.reduce((a,c)=>a+c.opcoes.reduce((b,o)=>b+o.niveis.length,0),0);
+  return `<div class="vazio"><p class="kicker">Consulta</p><h2>Selecione um cargo</h2>
+    <p>Busque pelo nome do cargo, pelo sindicato ou pelo Id e escolha um resultado para ver os salários de cada nível, por tabela salarial.</p>
+    <div class="stats"><div class="stat"><b>${nC}</b><span>cargos</span></div><div class="stat"><b>${nT}</b><span>tabelas salariais</span></div><div class="stat"><b>${nN}</b><span>níveis</span></div></div>
+    <ul class="dicas"><li>Digite várias palavras para refinar (ex.: <em>analista adm</em>).</li><li>Pressione <strong>/</strong> para ir direto à busca.</li><li>Use <strong>Tabela</strong> para comparar muitos cargos de uma vez e <strong>Salvar PDF</strong> para compartilhar a ficha de um cargo.</li></ul></div>`;
 }
-$('fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
-  rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.cargos || !Array.isArray(d.cargos)) throw new Error('formato inesperado: falta a lista "cargos"');
-      carregar(d, 'Dados reais: ' + f.name); } catch (err) { alert('Não foi possível ler o JSON: ' + err.message); } };
-  rd.readAsText(f, 'utf-8'); e.target.value = ''; });
-$('btnExemplo').addEventListener('click', () => carregar(SAMPLE, 'Dados de EXEMPLO (ilustrativos) — não use para decisões.'));
-/* Se existir dados_publicos.json ao lado desta página (ex.: GitHub Pages), carrega automaticamente. */
-fetch('dados_publicos.json', { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error('sem arquivo'); return r.json(); })
-  .then(d => { if (!d.cargos) throw new Error('formato'); carregar(d, 'Plano de Cargos e Salários 2026', true); })
-  .catch(() => carregar({ metadados:{}, cargos:[] }, 'Não foi possível carregar os dados publicados. Para testar localmente, use "Carregar dados reais" ou "Voltar ao exemplo".'));
+
+/* ============================================================
+   Ficha para PDF (compacta, 2 colunas; paisagem quando cabe, retrato quando há muitas tabelas) e link
+   ============================================================ */
+function montarFicha(){
+  const c=sel, hoje=new Date().toLocaleDateString('pt-BR');
+  const linhas=c._grupos.reduce((a,g)=>a+g.rep.niveis.length+3,0);
+  const paisagem=linhas<=60;
+  let st=document.getElementById('pageStyle');
+  if(!st){ st=document.createElement('style'); st.id='pageStyle'; document.head.appendChild(st); }
+  st.textContent=`@page{size:A4 ${paisagem?'landscape':'portrait'};margin:${paisagem?'9mm 11mm':'12mm'}}`;
+  const tracos='<svg viewBox="0 0 160 70" aria-hidden="true"><g fill="#2b9a3f"><path d="M40 0h30L30 70H0z"/><path opacity=".6" d="M85 0h30L75 70H45z"/><path opacity=".3" d="M130 0h30l-40 70H90z"/></g></svg>';
+  const g0=c._grupos[0], n0=g0.rep.niveis[0];
+  const exemplo=n0?(n0.titulo_reduzido+(g0.opcoes[0].tabela_salarial?' - '+g0.opcoes[0].tabela_salarial:'')):'';
+  let h=`<div class="pf2-top"><img class="pf-img" src="assets/logo-emec.png" alt="Grupo Emec" onerror="logoFalha(this)">
+    <div><p class="pf2-kicker">Ficha do cargo · ${esc(c.tipo||'—')}</p><h1>${esc(c.nome)}</h1>
+    <p class="pf2-sub">${esc(c._pars.map(p=>p.nome).join('  ·  ')||'Sem sindicato vinculado')} · níveis ${esc(nivelFaixa(c))} · ${c.opcoes.length} ${c.opcoes.length===1?'tabela salarial':'tabelas salariais'}</p></div>
+    <div class="pf2-doc"><strong>Plano de Cargos e Salários 2026</strong><br>Consulta em ${hoje}</div></div>
+    <div class="pf2-faixa">${tracos}</div><div class="pf2-cols">`;
+  c._grupos.forEach(g=>{
+    const o=g.rep, at=o.ultima_atualizacao;
+    const atTxt=at&&at.data?` · Atualizado em ${fmtData(at.data)} (${at.tipo==='reajuste'?'reajuste':'ajuste manual'})`:'';
+    h+=`<section class="pf2-g"><h2>${esc(g.opcoes.map(rotuloOpcao).join(' · '))}</h2>
+      <div class="pf2-par">${parHtml(o,true)}</div>
+      <div class="pf2-meta">${o.area_cct?'Área '+esc(o.area_cct)+' · ':''}Id CCT ${esc(o.id_cct||'—')}${o.paradigma?' · Paradigma: salários do '+esc(o.sindicato_cct):''}${esc(atTxt)}</div>
+      <table class="pf2-t"><thead><tr><th>Nível</th><th class="v">Salário CLT</th><th class="v">Rem. PJ</th><th class="v">Salário CCT</th></tr></thead><tbody>${o.niveis.map(n=>{
+        const sc=f=>{ const t=[...new Set((n.excecoes||[]).filter(e=>e.campo===f).map(e=>ROT[e.tipo]||e.tipo))]; return t.length?`<span class="pf2-selo">${esc(t.join(' · '))}</span>`:''; };
+        return `<tr><td class="n">${rom(n.nivel)}${n.id_cargo?`<small>Id ${esc(n.id_cargo)}</small>`:''}</td>
+          <td class="v clt">${esc(celulaTxt(n.salario_pcs_clt,n.status_salario_cct))}${sc('salario_pcs_clt')}</td>
+          <td class="v">${esc(celulaTxt(n.rem_pj,n.status_salario_cct))}${sc('rem_pj')}</td>
+          <td class="v">${esc(celulaTxt(n.salario_cct,n.status_salario_cct))}</td></tr>`; }).join('')}</tbody></table></section>`;
+  });
+  h+=`</div><p class="pf2-nota">Valores mensais em reais. Salário CLT = Salário CCT × fator do nível; Rem. PJ = CLT × fator PJ. “Valor fixo”, “fator próprio” e “progressão composta” indicam exceções à regra padrão. Título completo = Título reduzido + “ - ” + tabela salarial${exemplo?' (ex.: '+esc(exemplo)+')':''}. Documento gerado em ${hoje}; os valores podem ser atualizados.</p>`;
+  $('fichaPrint').innerHTML=h;
+}
+/* espera as imagens da ficha carregarem antes de abrir a impressão (senão saem em branco) */
+async function imprimirFicha(){
+  montarFicha();
+  const imgs=[...$('fichaPrint').querySelectorAll('img')];
+  const prontas=Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); })));
+  await Promise.race([prontas, new Promise(r=>setTimeout(r,2500))]);
+  window.print();
+}
+function copiarLink(){
+  const u=new URL(location.href); u.hash=sel.slug; ['cab','demo','v','fonte'].forEach(k=>u.searchParams.delete(k));
+  const url=u.toString();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=>toast('Link copiado'),()=>window.prompt('Copie o link:',url));
+  else window.prompt('Copie o link:',url);
+}
+function montarAjuda(){
+  const r=DATA.regras||{}, f=r.fatores_nivel||F, pj=r.fator_pj||1.75;
+  const fx=Object.keys(f).map(k=>`${k} ${String(f[k]).replace('.',',')}`).join(' · ');
+  const ks=['sindilimpe','sindirodoviarios','sintraconst','seaces','selures','emec'];
+  $('ajudaCorpo').innerHTML=`<dl>
+    <dt>Como os valores são calculados</dt><dd>Salário PCS (CLT) = Salário CCT × fator do nível (${esc(fx)}). Rem. PJ = Salário PCS (CLT) × ${String(pj).replace('.',',')}.</dd>
+    <dt>Tabela salarial</dt><dd>Combinação de sindicato e área. Tabelas diferentes podem ter salários diferentes para o mesmo cargo; quando os valores são iguais, elas aparecem agrupadas.</dd>
+    <dt>Sindicatos da convenção</dt><dd>Cada convenção (CCT) envolve um sindicato da <strong>categoria</strong> (trabalhadores) e um <strong>patronal</strong> (empresas). Cargos não previstos em nenhuma CCT usam uma <strong>tabela própria do Grupo Emec</strong>.<div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px">${ks.map(k=>`<span style="display:inline-flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:38px;padding:3px 6px;border:1px solid var(--line);border-radius:10px;background:#fff">${logoGrande(k)}</span><span>${esc(SIND[k].nome)} <small style="color:var(--muted)">(${SIND[k].papel.toLowerCase()})</small></span></span>`).join('')}</div></dd>
+    <dt><span class="selo selo-warn" style="margin:0">valor fixo</span></dt><dd>O valor foi definido manualmente e não segue o cálculo padrão.</dd>
+    <dt><span class="selo selo-warn" style="margin:0">fator próprio</span></dt><dd>O nível usa uma progressão diferente da padrão.</dd>
+    <dt><span class="selo selo-warn" style="margin:0">progressão composta</span></dt><dd>Cada nível é 5% maior que o nível anterior (sobre o valor do nível anterior).</dd>
+    <dt>Paradigma</dt><dd>O cargo foi criado em um sindicato que não o contempla; os salários seguem a tabela do sindicato que o tem originalmente.</dd>
+    <dt>Sem CCT / a definir</dt><dd>“Sem CCT”: cargo sem convenção coletiva vinculada. “A definir”: a tabela ainda não tem salário válido.</dd>
+    <dt>Última atualização</dt><dd>Quando disponível, indica a data e se a mudança foi um reajuste do sindicato ou um ajuste manual.</dd></dl>`;
+}
+
+/* ============================================================
+   Eventos
+   ============================================================ */
+function atualizarBusca(){ $('searchbox').classList.toggle('tem', !!termo); renderLista(); }
+$('q').addEventListener('input',e=>{ termo=e.target.value; atualizarBusca(); });
+$('q').addEventListener('focus',()=>{ if(termo.trim()) renderLista(); });
+$('q').addEventListener('keydown',e=>{
+  const aberto=!$('sugBox').hidden && sugLista.length>0;
+  if (e.key==='ArrowDown'){
+    if (aberto){ e.preventDefault(); marcarSug(Math.min(sugLista.length-1,sugIdx+1)); }
+    else { const b=document.querySelector('#results .item, #tabelaWrap tbody tr[data-slug]'); if(b){ e.preventDefault(); b.focus(); } }
+  } else if (e.key==='ArrowUp' && aberto){ e.preventDefault(); marcarSug(Math.max(0,sugIdx-1)); }
+  else if (e.key==='Enter' && aberto){ e.preventDefault(); pickSug(sugIdx>=0?sugIdx:0); }
+  else if (e.key==='Escape'){ if(!$('sugBox').hidden) fecharSug(); else { $('q').value=''; termo=''; atualizarBusca(); } }
+});
+$('sugBox').addEventListener('click',e=>{
+  if (e.target.closest('#sugTodos')){ fecharSug(); $('rail').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const it=e.target.closest('.sug-item'); if(it) pickSug(+it.dataset.i);
+});
+$('sugBox').addEventListener('mousemove',e=>{ const it=e.target.closest('.sug-item'); if(it && +it.dataset.i!==sugIdx) marcarSug(+it.dataset.i); });
+document.addEventListener('click',e=>{ if(!e.target.closest('#searchWrap')) fecharSug(); });
+$('btnLimpar').addEventListener('click',()=>{ $('q').value=''; termo=''; atualizarBusca(); $('q').focus(); });
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && $('detail').classList.contains('aberto')) { fecharDrawer(); return; }
+  if (e.key==='/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ e.preventDefault(); $('q').focus(); }
+});
+$('sugestoes').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; termo=b.dataset.sug; $('q').value=termo; atualizarBusca(); $('q').focus(); });
+$('btnFiltros').addEventListener('click',()=>{ const p=$('filtros'); p.hidden=!p.hidden; $('btnFiltros').setAttribute('aria-expanded',String(!p.hidden)); });
+$('chipsSind').addEventListener('click',e=>{ const b=e.target.closest('[data-par]'); if(!b) return; fSind=b.dataset.par; sincChips(); renderLista(); });
+$('chipsTipo').addEventListener('click',e=>{ const b=e.target.closest('[data-tipo]'); if(!b) return; fTipo=b.dataset.tipo; sincChips(); renderLista(); });
+$('filtrosAtivos').addEventListener('click',e=>{ const b=e.target.closest('[data-clear]'); if(!b) return; if(b.dataset.clear==='tipo') fTipo=''; else fSind=''; sincChips(); renderLista(); });
+document.querySelectorAll('[data-modo]').forEach(b=>b.addEventListener('click',()=>setModo(b.dataset.modo)));
+$('results').addEventListener('click',e=>{ const b=e.target.closest('[data-slug]'); if(b) selecionar(b.dataset.slug); });
+$('results').addEventListener('keydown',e=>{
+  const b=e.target.closest('button'); if(!b) return; const li=b.parentElement;
+  const alvo=e.key==='ArrowDown'?li.nextElementSibling:e.key==='ArrowUp'?li.previousElementSibling:null;
+  if (alvo){ e.preventDefault(); const nb=alvo.querySelector('button'); if(nb) nb.focus(); } else if (e.key==='ArrowUp') $('q').focus();
+});
+$('tabelaWrap').addEventListener('click',e=>{
+  const s=e.target.closest('[data-sort]');
+  if (s){ const k=s.dataset.sort; if(sortKey===k) sortDir=-sortDir; else { sortKey=k; sortDir=1; } renderLista(); return; }
+  const r=e.target.closest('tr[data-slug]'); if(r) selecionar(r.dataset.slug);
+});
+$('tabelaWrap').addEventListener('keydown',e=>{
+  const r=e.target.closest('tr[data-slug]'); if(!r) return;
+  if (e.key==='Enter'||e.key===' '){ e.preventDefault(); selecionar(r.dataset.slug); }
+  else if (e.key==='ArrowDown'&&r.nextElementSibling){ e.preventDefault(); r.nextElementSibling.focus(); }
+  else if (e.key==='ArrowUp'){ e.preventDefault(); if(r.previousElementSibling) r.previousElementSibling.focus(); else $('q').focus(); }
+});
+$('drawerFundo').addEventListener('click',fecharDrawer);
+$('detail').addEventListener('click',e=>{
+  const t=e.target.closest('[data-view],[data-g],[data-metrica],[data-goto],#btnLink,#btnPdf,#btnFechar'); if(!t) return;
+  if (t.id==='btnPdf'){ imprimirFicha(); return; }
+  if (t.id==='btnFechar'){ fecharDrawer(); return; }
+  if (t.dataset.view) view=t.dataset.view;
+  if (t.dataset.g!==undefined) gIdx=+t.dataset.g;
+  if (t.dataset.metrica) metrica=t.dataset.metrica;
+  if (t.dataset.goto!==undefined){ gIdx=+t.dataset.goto; view='detalhe'; }
+  renderDetalhe();
+});
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(DATA && h && (!sel||sel.slug!==h) && DATA.cargos.some(c=>c.slug===h)) selecionar(h,{semHash:true}); });
+
+/* ============================================================
+   Início
+   ============================================================ */
+function mostrarErro(){
+  $('count').textContent=''; $('results').innerHTML=''; $('tabelaWrap').innerHTML='';
+  $('shell').classList.remove('modo-tabela'); $('detail').classList.remove('aberto');
+  $('detail').innerHTML=`<div class="erro"><strong>Não foi possível carregar os dados.</strong><br>Tente novamente em instantes. Se o problema persistir, avise o responsável pelo plano.
+    <div style="margin-top:10px"><button type="button" class="btn-acao" onclick="location.reload()">Tentar novamente</button></div></div>`;
+}
+(async function iniciar(){
+  if (FORCAR_DEMO || P0.get('demo')==='1' || location.protocol==='file:') { carregar(SAMPLE,true); if (FORCAR_DEMO && !location.hash) selecionar(SAMPLE.cargos[0].slug,{semHash:true}); return; }
+  try {
+    const r=await fetch('dados_publicos.json',{cache:'no-store'});
+    if(!r.ok) throw new Error('http '+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d.cargos)) throw new Error('formato');
+    carregar(d,false);
+  } catch(e){ aplicarModo(); mostrarErro(); }
+})();
 </script>
 </body>
 </html>
