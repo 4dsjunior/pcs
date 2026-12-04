@@ -423,13 +423,20 @@ const SIND = {
   emec:{nome:'Emec', curto:'Emec', papel:'Tabela própria', src:'assets/icone-emec.png', cor:'#2b9a3f', ini:'EM'}
 };
 const srcSind = k => SIND[k].src || ('assets/sindicatos/'+SIND[k].arq+'.png');
+/* se assets/sindicatos/<arq>.png não existir, tenta .jpg, .jpeg, .webp e .svg antes de mostrar a sigla/nome */
+const EXTS_IMG = ['png','jpg','jpeg','webp','svg'];
+function proxImg(img,k,grande){
+  const i=+(img.dataset.e||0)+1, s=SIND[k];
+  if (s.src || i>=EXTS_IMG.length) { if (grande) sindFalhaGrande(img,k); else sindFalha(img,k); return; }
+  img.dataset.e=i; img.src='assets/sindicatos/'+s.arq+'.'+EXTS_IMG[i];
+}
 function sindFalha(img,k){ const s=SIND[k]; img.parentElement.innerHTML='<b style="background:'+s.cor+'">'+s.ini+'</b>'; }
 function sindFalhaGrande(img,k){ const s=SIND[k], sp=document.createElement('span'); sp.className='logo-txt'; sp.style.borderColor=s.cor; sp.style.color=s.cor; sp.textContent=s.nome; img.replaceWith(sp); }
 function tile(k){
   const s=SIND[k]; if(!s) return '';
-  return `<span class="sl ${s.larga?'larga':''}" title="${esc(s.nome)} (${s.papel.toLowerCase()})"><img src="${esc(srcSind(k))}" alt="${esc(s.nome)}" onerror="sindFalha(this,'${k}')"></span>`;
+  return `<span class="sl ${s.larga?'larga':''}" title="${esc(s.nome)} (${s.papel.toLowerCase()})"><img src="${esc(srcSind(k))}" alt="${esc(s.nome)}" onerror="proxImg(this,'${k}',0)"></span>`;
 }
-function logoGrande(k){ const s=SIND[k]; return `<img class="logo-sind" src="${esc(srcSind(k))}" alt="${esc(s.nome)}" title="${esc(s.nome)}" onerror="sindFalhaGrande(this,'${k}')">`; }
+function logoGrande(k){ const s=SIND[k]; return `<img class="logo-sind" src="${esc(srcSind(k))}" alt="${esc(s.nome)}" title="${esc(s.nome)}" onerror="proxImg(this,'${k}',1)">`; }
 function partes(o){
   const id=(o.id_cct||'').toUpperCase(), s=(o.sindicato_cct||'').toUpperCase();
   if (!id || s==='EMEC' || /(^|-)EMEC(-|$)/.test(id)) return { cat:'emec', pat:null, key:'emec', nome:'Emec' };
