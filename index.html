@@ -740,11 +740,15 @@ function corCalor(v){
 }
 /* barra dividida em tantos segmentos quantos forem os níveis; preenche até o nível da linha, cada segmento na cor do seu salário */
 function posCalor(v){ let t=(v-ESC.min)/(ESC.max-ESC.min); t=Math.max(0,Math.min(1,t)); return Math.pow(t,EXPOENTE_CALOR); }
-/* termômetro: cada nível de cada cargo enche da esquerda (salário mínimo, frio) até a posição do seu salário na escala do plano */
+/* termômetro: o comprimento cresce a cada nível; a cor vai do frio (salário mínimo) até a cor do salário daquele nível na escala do plano */
 function termometro(ns,k){
   const v=ns[k].salario_pcs_clt; if (v==null) return '';
-  const pct=Math.max(3,Math.round(posCalor(v)*1000)/10);
-  return `<div class="termo" title="${esc(brl.format(v))} na escala de ${esc(brl0.format(ESC.min))} (salário mínimo) a ${esc(brl0.format(ESC.max))} (maior salário da tabela)" aria-hidden="true"><span style="width:${pct}%;background-size:${(10000/pct).toFixed(1)}% 100%"></span></div>`;
+  const ordMax=Math.max(...ns.map(n=>ORD[n.nivel]||0)), ord=ORD[ns[k].nivel]||(k+1);
+  const pct=Math.max(8,Math.round(ord/(ordMax||1)*1000)/10);          // comprimento: nível / último nível (4 níveis = 25, 50, 75, 100%)
+  const pos=Math.max(posCalor(v),0.0001), st=[];                       // cor: do frio (mínimo) até a cor do salário na escala do plano
+  CALOR.forEach(([t,c])=>{ if (t<pos) st.push(`rgb(${c.join(',')}) ${(t/pos*100).toFixed(1)}%`); });
+  st.push(`${corCalor(v)} 100%`);
+  return `<div class="termo" title="Nível ${esc(ns[k].nivel)} · ${esc(brl.format(v))} · cor na escala de ${esc(brl0.format(ESC.min))} (salário mínimo) a ${esc(brl0.format(ESC.max))} (maior salário da tabela)" aria-hidden="true"><span style="width:${pct}%;background-image:linear-gradient(90deg,${st.join(',')})"></span></div>`;
 }
 const segBar = termometro;
 function escalaHtml(){
