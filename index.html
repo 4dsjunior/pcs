@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PCS 2026 — Consulta de Cargos (protótipo)</title>
+<meta name="robots" content="noindex, nofollow">
+<title>PCS 2026 — Consulta de Cargos</title>
 <style>
   :root { color-scheme: light; --ink:#16212b; --muted:#5d6b78; --line:#dde3e9; --bg:#f4f6f8; --card:#fff;
           --brand:#0f4c5c; --brand-2:#e36414; --ok:#1b7f5c; --warn:#b26a00; --err:#b3261e; --chip:#e8f0f2; }
@@ -15,6 +16,8 @@
   .banner { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff7ed; border-bottom:1px solid #f3d9bd; padding:8px 24px; font-size:13px; color:#7a4a12; }
   .banner button, .banner label.btn { border:1px solid #d9a56b; background:#fff; color:#7a4a12; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:13px; }
   .banner input[type=file] { display:none; }
+  .banner.prod { background:#eef4f6; border-bottom:1px solid #d5e2e7; color:#33505a; }
+  .banner.prod .btn, .banner.prod #btnExemplo { display:none; }
   main { max-width:1180px; margin:0 auto; padding:20px 16px 40px; display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
   @media (max-width:860px){ main{ grid-template-columns:1fr; } }
   .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; }
@@ -91,7 +94,7 @@
 
   <section class="panel detail" id="detail" aria-live="polite"></section>
 </main>
-<footer>Protótipo de interface. A busca considera o Título completo, o Título Reduzido, o Id Cargo, o Id CCT e o sindicato.</footer>
+<footer>A busca considera o Título completo, o Título Reduzido, o Id Cargo, o Id CCT e o sindicato. Valores conforme o Plano de Cargos e Salários 2026.</footer>
 
 <script>
 /* ======================= DADOS DE EXEMPLO (ilustrativos) =======================
@@ -244,7 +247,7 @@ function renderOpcao(o, multi) {
       const idc = n.id_cargo ? ` · Id Cargo ${esc(n.id_cargo)}` : '';
       return `<tr><td class="nivel">${esc(n.nivel)}</td>
         <td>${esc(n.titulo)}<div class="t2">${rd}${idc}</div></td>
-        <td class="num">${n.salario_cct == null ? (n.status_salario_cct==='placeholder' ? '<span class="badge err">inválido</span>' : money(null)) : brl.format(n.salario_cct)}</td>
+        <td class="num">${n.salario_cct == null ? (n.status_salario_cct==='placeholder' ? '<span class="badge warn">a definir</span>' : money(null)) : brl.format(n.salario_cct)}</td>
         <td class="num clt">${money(n.salario_pcs_clt)}${tagFor(n,'salario_pcs_clt')}</td>
         <td class="num">${money(n.rem_pj)}${tagFor(n,'rem_pj')}</td></tr>`;
     }).join('') + '</tbody></table></div>';
@@ -282,11 +285,14 @@ $('detail').addEventListener('click', e => {
   if (t.dataset.goopt !== undefined) { optIdx = +t.dataset.goopt; view = 'opcao'; }
   renderDetalhe(); });
 
-function carregar(dados, rotulo) {
+function carregar(dados, rotulo, producao) {
   DATA = dados; sel = null; optIdx = 0; view = 'opcao'; fTipo = ''; fSind = ''; termo = ''; $('q').value = '';
   construirIndice(); renderLista(); renderDetalhe();
   const m = dados.metadados || {};
-  $('bannerTxt').textContent = rotulo + (m.total_cargos ? ` · ${m.total_cargos} cargos · ${m.total_niveis} níveis` : '') + (m.gerado_em ? ` · gerado em ${m.gerado_em.replace('T',' ')}` : '');
+  const dt = m.gerado_em ? new Date(m.gerado_em) : null;
+  const dataTxt = dt && !isNaN(dt) ? dt.toLocaleDateString('pt-BR') : '';
+  $('bannerTxt').textContent = rotulo + (m.total_cargos ? ` · ${m.total_cargos} cargos` : '') + (dataTxt ? ` · atualizado em ${dataTxt}` : '');
+  $('banner').classList.toggle('prod', !!producao);
   const h = (location.hash || '').slice(1); if (h && DATA.cargos.some(c => c.slug === h)) selecionar(h);
 }
 $('fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
@@ -294,7 +300,11 @@ $('fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (!
       carregar(d, 'Dados reais: ' + f.name); } catch (err) { alert('Não foi possível ler o JSON: ' + err.message); } };
   rd.readAsText(f, 'utf-8'); e.target.value = ''; });
 $('btnExemplo').addEventListener('click', () => carregar(SAMPLE, 'Dados de EXEMPLO (ilustrativos) — não use para decisões.'));
-carregar(SAMPLE, 'Dados de EXEMPLO (ilustrativos) — não use para decisões.');
+/* Se existir dados_publicos.json ao lado desta página (ex.: GitHub Pages), carrega automaticamente. */
+fetch('dados_publicos.json', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error('sem arquivo'); return r.json(); })
+  .then(d => { if (!d.cargos) throw new Error('formato'); carregar(d, 'Plano de Cargos e Salários 2026', true); })
+  .catch(() => carregar({ metadados:{}, cargos:[] }, 'Não foi possível carregar os dados publicados. Para testar localmente, use "Carregar dados reais" ou "Voltar ao exemplo".'));
 </script>
 </body>
 </html>
