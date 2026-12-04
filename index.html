@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCS 2026 — Consulta de Cargos (protótipo)</title>
+<style>
+  :root { color-scheme: light; --ink:#16212b; --muted:#5d6b78; --line:#dde3e9; --bg:#f4f6f8; --card:#fff;
+          --brand:#0f4c5c; --brand-2:#e36414; --ok:#1b7f5c; --warn:#b26a00; --err:#b3261e; --chip:#e8f0f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--ink); background:var(--bg); font-size:15px; }
+  header { background:var(--brand); color:#fff; padding:18px 24px 20px; }
+  header h1 { margin:0; font-size:20px; font-weight:650; letter-spacing:.2px; }
+  header p { margin:4px 0 0; color:#cfe3e8; font-size:13px; }
+  .banner { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:#fff7ed; border-bottom:1px solid #f3d9bd; padding:8px 24px; font-size:13px; color:#7a4a12; }
+  .banner button, .banner label.btn { border:1px solid #d9a56b; background:#fff; color:#7a4a12; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:13px; }
+  .banner input[type=file] { display:none; }
+  main { max-width:1180px; margin:0 auto; padding:20px 16px 40px; display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
+  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .search { padding:14px; position:sticky; top:8px; }
+  .search label { display:block; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .search input[type=search], .search select { width:100%; padding:10px 12px; border:1px solid #c5ced6; border-radius:8px; font-size:15px; background:#fff; }
+  .search input:focus, .search select:focus, button:focus-visible { outline:3px solid #9ccbd6; outline-offset:1px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  .chip { border:1px solid #c5ced6; background:#fff; border-radius:999px; padding:4px 11px; font-size:13px; cursor:pointer; color:var(--ink); }
+  .chip[aria-pressed=true] { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .count { font-size:12px; color:var(--muted); margin:10px 2px 6px; }
+  .results { list-style:none; margin:0; padding:0; max-height:62vh; overflow:auto; border-top:1px solid var(--line); }
+  .results li button { all:unset; display:block; width:100%; box-sizing:border-box; padding:10px 12px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .results li button:hover { background:#f1f6f8; }
+  .results li button[aria-current=true] { background:#e3f0f3; box-shadow:inset 3px 0 0 var(--brand); }
+  .results .nm { font-weight:600; font-size:14px; }
+  .results .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  mark { background:#ffe8a3; padding:0 1px; border-radius:2px; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--chip); color:var(--brand); vertical-align:middle; }
+  .badge.warn { background:#fff1d6; color:var(--warn); } .badge.err { background:#fde4e2; color:var(--err); } .badge.info { background:#e6eefc; color:#274b8f; }
+  .detail { padding:20px 22px 24px; min-height:320px; }
+  .empty { color:var(--muted); text-align:center; padding:70px 10px; }
+  .detail h2 { margin:0 0 4px; font-size:22px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:14px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 14px; }
+  .tab { background:none; border:none; padding:9px 14px; cursor:pointer; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; }
+  .tab[aria-selected=true] { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+  .optlabel { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:0 0 6px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .opt { border:1px solid #c5ced6; background:#fff; border-radius:10px; padding:8px 12px; cursor:pointer; text-align:left; font-size:13px; line-height:1.3; }
+  .opt small { display:block; color:var(--muted); font-size:11.5px; }
+  .opt[aria-pressed=true] { border-color:var(--brand); background:#e3f0f3; box-shadow:0 0 0 1px var(--brand) inset; }
+  .info { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 18px; background:#f7f9fa; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  .info dt { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:600; }
+  .info dd { margin:2px 0 0; font-weight:600; font-size:14px; }
+  .note { font-size:13px; background:#eef4ff; border:1px solid #cfdcf7; color:#274b8f; border-radius:8px; padding:8px 12px; margin:0 0 14px; }
+  .note.warn { background:#fff7e6; border-color:#f0d9a8; color:#7a4a12; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap; }
+  td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th.num, td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.nivel { font-weight:700; font-size:16px; color:var(--brand); width:56px; }
+  td .t2 { font-size:12px; color:var(--muted); margin-top:2px; }
+  td.clt { font-weight:700; font-size:15px; }
+  .na { color:#8895a1; font-style:italic; font-weight:400; font-size:13px; }
+  .scroll { overflow-x:auto; }
+  .metrics { display:flex; gap:6px; margin-bottom:10px; }
+  tr.hl td { background:#fffbea; }
+  td.cell-click { cursor:pointer; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Plano de Cargos e Salários 2026 — Consulta</h1>
+  <p>Busque um cargo, escolha a opção (tabela salarial) e veja os níveis I a V.</p>
+</header>
+<div class="banner" id="banner">
+  <span id="bannerTxt"></span>
+  <label class="btn">Carregar dados reais (dados_pcs.json)<input type="file" id="fileIn" accept=".json,application/json"></label>
+  <button type="button" id="btnExemplo">Voltar ao exemplo</button>
+</div>
+
+<main>
+  <section class="panel search" aria-label="Busca">
+    <label for="q">Buscar cargo</label>
+    <input id="q" type="search" placeholder="Ex.: ajudante, analista adm, 007…" autocomplete="off">
+    <div class="chips" id="chipsTipo" aria-label="Filtrar por tipo"></div>
+    <label for="selSind" style="margin-top:10px">Sindicato</label>
+    <select id="selSind"><option value="">Todos os sindicatos</option></select>
+    <div class="count" id="count" aria-live="polite"></div>
+    <ul class="results" id="results"></ul>
+  </section>
+
+  <section class="panel detail" id="detail" aria-live="polite"></section>
+</main>
+<footer>Protótipo de interface. A busca considera o Título completo, o Título Reduzido, o Id Cargo, o Id CCT e o sindicato.</footer>
+
+<script>
+/* ======================= DADOS DE EXEMPLO (ilustrativos) =======================
+   Mesmo formato do arquivo gerado por pcs_xlsx_para_json.py.
+   Os valores são parcialmente reais (vieram dos CSVs); sindicato/área de alguns Id CCT foram inferidos. */
+const F = {I:1, II:1.05, III:1.10, IV:1.15, V:1.20};
+const r2 = x => x == null ? null : Math.round(x*100)/100;
+function niv(n, base, cct, tabela, o = {}) {
+  const clt = cct == null ? null : r2(cct * F[n]);
+  return { nivel:n, linha_excel:null, id_cargo:o.id || null,
+    titulo_reduzido: base + ' ' + n, titulo: base + ' ' + n + (tabela ? ' - ' + tabela : ''),
+    salario_cct: cct, salario_pcs_clt: o.clt !== undefined ? o.clt : clt,
+    rem_pj: o.pj !== undefined ? o.pj : (cct == null ? null : r2(cct * F[n] * 1.75)),
+    status_salario_cct: cct == null ? 'sem_cct' : 'ok', excecoes: o.exc || [] };
+}
+function opc(tabela, idcct, sindCct, area, cct, base, niveis, ex = {}) {
+  const sp = ex.sindPcs || null;
+  return { tabela_salarial: tabela, id_cct: idcct, id_cct_obs: null, cargo_funcao_cct: ex.funcao || null,
+    sindicato_cct: sindCct, area_cct: area, obs_cct: ex.obs || null, sindicato_pcs: sp,
+    sindicato: sp || sindCct, paradigma: !!(sp && sindCct && sp !== sindCct),
+    niveis: niveis.map(n => niv(n, base, cct, tabela, (ex.por && ex.por[n]) || {})) };
+}
+const SAMPLE = { metadados:{ arquivo_origem:'(exemplo embutido)', gerado_em:null }, cargos:[
+  { slug:'ajudante-de-campo', nome:'AJUDANTE DE CAMPO', tipo:'OPER', opcoes:[
+    opc('SEA GERAL I','AJUCAM-SEA-GERA','SEACES','GERAL',1991.24,'AJUDANTE DE CAMPO',['I','II','III','IV']),
+    opc('SEA IND II','AJUCAM-SEA-INDII','SEACES','INDUSTRIAL II',2204.10,'AJUDANTE DE CAMPO',['I','II','III','IV']),
+    opc('SEA IND III','AJUCAM-SEA-INDIII','SEACES','INDUSTRIAL III',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV']),
+    opc('SEA IND X','AJUCAM-SEA-INDX','SEACES','INDUSTRIAL X',2334.73,'AJUDANTE DE CAMPO',['I','II','III','IV']) ]},
+  { slug:'executor-lider', nome:'EXECUTOR LIDER', tipo:'OPER', opcoes:[
+    opc('SEA GERAL I','EXELID-SEA-GERA','SEACES','GERAL',2459.94,'EXECUTOR LIDER',['I','II','III']),
+    opc('SEA IND II','EXELID-SEA-INDII','SEACES','INDUSTRIAL II',2722.91,'EXECUTOR LIDER',['I','II','III']),
+    opc('SEA IND III','EXELID-SEA-INDIII','SEACES','INDUSTRIAL III',3192.43,'EXECUTOR LIDER',['I','II','III']),
+    opc('SEA IND X','EXELID-SEA-INDX','SEACES','INDUSTRIAL X',2884.19,'EXECUTOR LIDER',['I','II','III']) ]},
+  { slug:'agente-controlador-larval', nome:'AGENTE CONTROLADOR LARVAL', tipo:'OPER', opcoes:[
+    opc('SEA IND X','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS'}),
+    opc('SELURES','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS',sindPcs:'SELURES'}),
+    opc('SINTRACONST','AGEPRA-SEA-PRAG','SEACES','PRAGAS',1970.07,'AGENTE CONTROLADOR LARVAL',['I','II','III','IV'],{funcao:'AGENTE CONTROLADOR DE PRAGAS',sindPcs:'SINTRACONST'}) ]},
+  { slug:'ajudante-pratico', nome:'AJUDANTE PRATICO', tipo:'OPER', opcoes:[
+    opc('SEA IND X','AJUPRA-STC-GERA','SINTRACONST','GERAL',2007.97,'AJUDANTE PRATICO',['I','II','III','IV']),
+    opc('SINTRACONST','AJUPRA-STC-GERA','SINTRACONST','GERAL',2007.97,'AJUDANTE PRATICO',['I','II','III','IV'],{por:{I:{id:'001'}}}) ]},
+  { slug:'analista-adm', nome:'ANALISTA ADM', tipo:'ADM', opcoes:[
+    /* valores FICTÍCIOS: ilustram um cargo sem CCT e com PJ de valor fixo */
+    opc(null,null,null,null,null,'ANALISTA ADM',['I','III','IV'],{por:{
+      I:{pj:5000,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:5000,esperado:null}]},
+      III:{pj:6000,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:6000,esperado:null}]},
+      IV:{pj:6500,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:6500,esperado:null}]} }}),
+    opc('EMEC',null,null,null,null,'ANALISTA ADM',['II'],{por:{
+      II:{id:'000',pj:5500,exc:[{campo:'rem_pj',tipo:'valor_fixo',valor:5500,esperado:null}]} }}) ]}
+]};
+
+/* ================================ ESTADO ================================ */
+let DATA = SAMPLE, INDEX = [], sel = null, optIdx = 0, view = 'opcao', metrica = 'clt';
+let fTipo = '', fSind = '', termo = '';
+const $ = id => document.getElementById(id);
+const brl = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
+const money = v => v == null ? '<span class="na">não calculado</span>' : brl.format(v);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ORD = {I:1, II:2, III:3, IV:4, V:5};
+const nivelFaixa = c => { const ns = [...new Set(c.opcoes.flatMap(o => o.niveis.map(n => n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]); return ns.length ? (ns[0]===ns[ns.length-1] ? ns[0] : ns[0]+'–'+ns[ns.length-1]) : '—'; };
+
+function construirIndice() {
+  INDEX = DATA.cargos.map(c => {
+    const partes = [c.nome, c.tipo];
+    c.opcoes.forEach(o => { partes.push(o.tabela_salarial, o.id_cct, o.sindicato, o.sindicato_cct, o.sindicato_pcs, o.area_cct);
+      o.niveis.forEach(n => partes.push(n.titulo, n.titulo_reduzido, n.id_cargo)); });
+    return { c, texto: norm(partes.filter(Boolean).join(' | ')) };
+  });
+  const tipos = [...new Set(DATA.cargos.map(c => c.tipo).filter(Boolean))].sort();
+  $('chipsTipo').innerHTML = ['', ...tipos].map(t => `<button type="button" class="chip" data-tipo="${esc(t)}" aria-pressed="${fTipo===t}">${t ? esc(t) : 'Todos os tipos'}</button>`).join('');
+  const sinds = [...new Set(DATA.cargos.flatMap(c => c.opcoes.map(o => o.sindicato)).filter(Boolean))].sort();
+  $('selSind').innerHTML = '<option value="">Todos os sindicatos</option>' + sinds.map(s => `<option ${fSind===s?'selected':''}>${esc(s)}</option>`).join('');
+}
+
+function realce(texto, termos) {
+  let h = esc(texto);
+  termos.forEach(t => { if (t.length < 2) return;
+    const re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'ig'); h = h.replace(re, '<mark>$1</mark>'); });
+  return h;
+}
+
+function filtrar() {
+  const termos = norm(termo).split(/\s+/).filter(Boolean);
+  return INDEX.filter(({c, texto}) =>
+    (!fTipo || c.tipo === fTipo) &&
+    (!fSind || c.opcoes.some(o => o.sindicato === fSind)) &&
+    termos.every(t => texto.includes(t))).map(x => x.c);
+}
+
+function renderLista() {
+  const lista = filtrar(), termos = norm(termo).split(/\s+/).filter(Boolean);
+  $('count').textContent = lista.length + (lista.length === 1 ? ' cargo encontrado' : ' cargos encontrados');
+  $('results').innerHTML = lista.length ? lista.map(c => {
+    const nOp = c.opcoes.length;
+    return `<li><button type="button" data-slug="${esc(c.slug)}" ${sel && sel.slug===c.slug ? 'aria-current="true"' : ''}>
+      <div class="nm">${realce(c.nome, termos)} <span class="badge">${esc(c.tipo || '—')}</span></div>
+      <div class="meta">${nOp} ${nOp===1?'opção':'opções'} · níveis ${nivelFaixa(c)}</div></button></li>`;
+  }).join('') : '<li style="padding:16px;color:var(--muted);font-size:14px">Nenhum cargo encontrado. Tente outro termo ou limpe os filtros.</li>';
+}
+
+function selecionar(slug, manterOpcao) {
+  sel = DATA.cargos.find(c => c.slug === slug) || null;
+  if (!manterOpcao) { optIdx = 0; view = 'opcao'; }
+  try { if (sel) history.replaceState(null, '', '#' + slug); } catch (e) {}
+  renderLista(); renderDetalhe();
+}
+
+const ROT_EXC = { valor_fixo:'valor fixo', fator_individual:'fator próprio', progressao_composta:'progressão composta', formula_propria:'fórmula própria' };
+function tagFor(n, campo) {
+  return (n.excecoes || []).filter(e => e.campo === campo).map(e =>
+    `<div><span class="badge warn" title="Exceção à regra padrão (${esc(e.tipo)})">${esc(ROT_EXC[e.tipo] || e.tipo)}</span></div>`).join('');
+}
+function rotuloOpcao(o) { return o.tabela_salarial || 'Sem tabela definida'; }
+function subOpcao(o) { return [o.sindicato, o.area_cct].filter(Boolean).join(' · ') || 'sindicato não encontrado'; }
+
+function renderDetalhe() {
+  const el = $('detail');
+  if (!sel) { el.innerHTML = '<div class="empty"><strong>Selecione um cargo</strong><br>Use a busca ao lado para encontrar o cargo e ver os salários por nível.</div>'; return; }
+  const o = sel.opcoes[optIdx] || sel.opcoes[0];
+  const multi = sel.opcoes.length > 1;
+  let h = `<h2>${esc(sel.nome)} <span class="badge">${esc(sel.tipo || '—')}</span></h2>
+    <div class="sub">${sel.opcoes.length} ${sel.opcoes.length===1?'opção de tabela salarial':'opções de tabela salarial'} · níveis ${nivelFaixa(sel)}</div>`;
+  if (multi) {
+    h += `<div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="opcao" aria-selected="${view==='opcao'}">Por opção</button>
+      <button class="tab" role="tab" data-view="comparar" aria-selected="${view==='comparar'}">Comparar opções</button></div>`;
+  }
+  if (view === 'comparar' && multi) h += renderComparar(); else h += renderOpcao(o, multi);
+  el.innerHTML = h;
+}
+
+function renderOpcao(o, multi) {
+  let h = '';
+  if (multi) {
+    h += '<p class="optlabel">Tabela salarial</p><div class="opts">' + sel.opcoes.map((x,i) =>
+      `<button type="button" class="opt" data-opt="${i}" aria-pressed="${i===optIdx}">${esc(rotuloOpcao(x))}<small>${esc(subOpcao(x))}</small></button>`).join('') + '</div>';
+  }
+  h += `<dl class="info">
+    <div><dt>Tabela salarial</dt><dd>${esc(rotuloOpcao(o))}</dd></div>
+    <div><dt>Sindicato</dt><dd>${esc(o.sindicato || '—')}</dd></div>
+    <div><dt>Área</dt><dd>${esc(o.area_cct || '—')}</dd></div>
+    <div><dt>Id CCT</dt><dd>${esc(o.id_cct || '—')}</dd></div></dl>`;
+  if (o.paradigma) h += `<p class="note"><strong>Paradigma:</strong> cargo vinculado ao sindicato ${esc(o.sindicato_pcs)}; os salários seguem a tabela do ${esc(o.sindicato_cct)} (${esc(o.cargo_funcao_cct || o.id_cct)}).</p>`;
+  if (!o.id_cct) h += `<p class="note warn">Cargo <strong>sem convenção coletiva (CCT)</strong> vinculada: o Salário CCT e o valor calculado ficam a definir.</p>`;
+  else if (!o.sindicato_cct) h += `<p class="note warn">O Id CCT <strong>${esc(o.id_cct)}</strong> não foi encontrado na tabela de sindicatos; o Salário CCT e o valor calculado não estão disponíveis.</p>`;
+  if (o.obs_cct) h += `<p class="note">${esc(o.obs_cct)}</p>`;
+  h += `<div class="scroll"><table><thead><tr><th>Nível</th><th>Título</th><th class="num">Salário CCT</th><th class="num">Salário PCS (CLT)</th><th class="num">Rem. PJ</th></tr></thead><tbody>` +
+    o.niveis.map(n => {
+      const rd = n.titulo_reduzido ? `Reduzido: ${esc(n.titulo_reduzido)} (${n.titulo_reduzido.length}/30)` : '';
+      const idc = n.id_cargo ? ` · Id Cargo ${esc(n.id_cargo)}` : '';
+      return `<tr><td class="nivel">${esc(n.nivel)}</td>
+        <td>${esc(n.titulo)}<div class="t2">${rd}${idc}</div></td>
+        <td class="num">${n.salario_cct == null ? (n.status_salario_cct==='placeholder' ? '<span class="badge err">inválido</span>' : money(null)) : brl.format(n.salario_cct)}</td>
+        <td class="num clt">${money(n.salario_pcs_clt)}${tagFor(n,'salario_pcs_clt')}</td>
+        <td class="num">${money(n.rem_pj)}${tagFor(n,'rem_pj')}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+  return h;
+}
+
+function renderComparar() {
+  const niveis = [...new Set(sel.opcoes.flatMap(o => o.niveis.map(n => n.nivel)))].sort((a,b)=>ORD[a]-ORD[b]);
+  const campo = {clt:'salario_pcs_clt', pj:'rem_pj', cct:'salario_cct'}[metrica];
+  let h = `<div class="metrics">${[['clt','Salário PCS (CLT)'],['pj','Rem. PJ'],['cct','Salário CCT']].map(([k,t]) =>
+    `<button type="button" class="chip" data-metrica="${k}" aria-pressed="${metrica===k}">${t}</button>`).join('')}</div>`;
+  h += `<div class="scroll"><table><thead><tr><th>Opção</th>${niveis.map(n => `<th class="num">Nível ${n}</th>`).join('')}</tr></thead><tbody>` +
+    sel.opcoes.map((o,i) => `<tr class="${i===optIdx?'hl':''}"><td class="cell-click" data-goopt="${i}"><strong>${esc(rotuloOpcao(o))}</strong><div class="t2">${esc(subOpcao(o))}</div></td>` +
+      niveis.map(n => { const x = o.niveis.find(z => z.nivel === n); return `<td class="num">${x && x[campo] != null ? brl.format(x[campo]) : '<span class="na">—</span>'}</td>`; }).join('') + '</tr>').join('') +
+    '</tbody></table></div><p class="sub" style="margin-top:10px">Clique em uma opção para ver o detalhe.</p>';
+  return h;
+}
+
+/* ============================== EVENTOS ============================== */
+$('q').addEventListener('input', e => { termo = e.target.value; renderLista(); });
+$('q').addEventListener('keydown', e => { if (e.key === 'ArrowDown') { const b = document.querySelector('#results button'); if (b) { e.preventDefault(); b.focus(); } }
+  if (e.key === 'Enter') { const b = document.querySelector('#results button'); if (b) b.click(); } });
+$('selSind').addEventListener('change', e => { fSind = e.target.value; renderLista(); });
+$('chipsTipo').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (!b) return; fTipo = b.dataset.tipo;
+  [...$('chipsTipo').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === fTipo)); renderLista(); });
+$('results').addEventListener('click', e => { const b = e.target.closest('[data-slug]'); if (b) selecionar(b.dataset.slug); });
+$('results').addEventListener('keydown', e => { const b = e.target.closest('button'); if (!b) return;
+  const li = b.parentElement; const alvo = e.key === 'ArrowDown' ? li.nextElementSibling : e.key === 'ArrowUp' ? li.previousElementSibling : null;
+  if (alvo) { e.preventDefault(); const nb = alvo.querySelector('button'); if (nb) nb.focus(); } else if (e.key === 'ArrowUp') $('q').focus(); });
+$('detail').addEventListener('click', e => {
+  const t = e.target.closest('[data-view],[data-opt],[data-metrica],[data-goopt]'); if (!t) return;
+  if (t.dataset.view) view = t.dataset.view;
+  if (t.dataset.opt !== undefined) optIdx = +t.dataset.opt;
+  if (t.dataset.metrica) metrica = t.dataset.metrica;
+  if (t.dataset.goopt !== undefined) { optIdx = +t.dataset.goopt; view = 'opcao'; }
+  renderDetalhe(); });
+
+function carregar(dados, rotulo) {
+  DATA = dados; sel = null; optIdx = 0; view = 'opcao'; fTipo = ''; fSind = ''; termo = ''; $('q').value = '';
+  construirIndice(); renderLista(); renderDetalhe();
+  const m = dados.metadados || {};
+  $('bannerTxt').textContent = rotulo + (m.total_cargos ? ` · ${m.total_cargos} cargos · ${m.total_niveis} níveis` : '') + (m.gerado_em ? ` · gerado em ${m.gerado_em.replace('T',' ')}` : '');
+  const h = (location.hash || '').slice(1); if (h && DATA.cargos.some(c => c.slug === h)) selecionar(h);
+}
+$('fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.cargos || !Array.isArray(d.cargos)) throw new Error('formato inesperado: falta a lista "cargos"');
+      carregar(d, 'Dados reais: ' + f.name); } catch (err) { alert('Não foi possível ler o JSON: ' + err.message); } };
+  rd.readAsText(f, 'utf-8'); e.target.value = ''; });
+$('btnExemplo').addEventListener('click', () => carregar(SAMPLE, 'Dados de EXEMPLO (ilustrativos) — não use para decisões.'));
+carregar(SAMPLE, 'Dados de EXEMPLO (ilustrativos) — não use para decisões.');
+</script>
+</body>
+</html>

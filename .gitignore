@@ -1,0 +1,21 @@
+# ===== Dados internos: NUNCA versionar =====
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+saida/
+dados_pcs.json
+catalogo_cargos_pcs_2026.json
+formulas do excel.txt
+
+# ===== Segredos e ambiente =====
+.env
+*.sqlite3
+db.sqlite3
+
+# ===== Python / editor =====
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
