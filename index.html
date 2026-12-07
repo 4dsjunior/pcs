@@ -542,7 +542,7 @@ function celula(v, status){
   if (status === 'sem_cct') return '<span class="na">sem CCT</span>';
   return '<span class="na">—</span>';
 }
-function celulaTxt(v, status){ return v != null ? brl.format(v) : (status==='placeholder' ? 'a definir' : status==='sem_cct' ? 'sem CCT' : '—'); }
+function celulaTxt(v, status){ return v != null ? brl.format(v) : (status==='placeholder' ? 'a definir' : status==='sem_cct' ? 'sem CCT' : 'conferir'); }
 function selos(n, campo){ return (n.excecoes||[]).filter(e=>e.campo===campo).map(e=>`<span class="selo selo-warn" title="Exceção à regra padrão">${esc(ROT[e.tipo]||e.tipo)}</span>`).join(''); }
 function toast(msg){ const t=document.createElement('div'); t.className='toast-msg'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
 const subTxt = o => esc([o._par.nome, o.area_cct].filter(Boolean).join(' · ') || 'sem sindicato vinculado');
@@ -839,7 +839,7 @@ function renderVazio(){
    ============================================================ */
 function montarFicha(){
   const c=sel, hoje=new Date().toLocaleDateString('pt-BR');
-  const linhas=c._grupos.reduce((a,g)=>a+g.rep.niveis.length+3,0);
+  const linhas=c.opcoes.reduce((a,o)=>a+o.niveis.length+3,0);
   const paisagem=linhas<=60;
   let st=document.getElementById('pageStyle');
   if(!st){ st=document.createElement('style'); st.id='pageStyle'; document.head.appendChild(st); }
@@ -852,10 +852,10 @@ function montarFicha(){
     <p class="pf2-sub">${esc(c._pars.map(p=>p.nome).join('  ·  ')||'Sem sindicato vinculado')} · níveis ${esc(nivelFaixa(c))} · ${c.opcoes.length} ${c.opcoes.length===1?'tabela salarial':'tabelas salariais'}</p></div>
     <div class="pf2-doc"><strong>Plano de Cargos e Salários 2026</strong><br>Consulta em ${hoje}</div></div>
     <div class="pf2-faixa">${tracos}</div><div class="pf2-cols">`;
-  c._grupos.forEach(g=>{
-    const o=g.rep, at=o.ultima_atualizacao;
+  c.opcoes.forEach(o=>{   /* um bloco por tabela salarial, mesmo com valores idênticos */
+    const at=o.ultima_atualizacao;
     const atTxt=at&&at.data?` · Atualizado em ${fmtData(at.data)} (${at.tipo==='reajuste'?'reajuste':'ajuste manual'})`:'';
-    h+=`<section class="pf2-g"><h2>${esc(g.opcoes.map(rotuloOpcao).join(' · '))}</h2>
+    h+=`<section class="pf2-g"><h2>${esc(rotuloOpcao(o))}</h2>
       <div class="pf2-par">${parHtml(o,true)}</div>
       <div class="pf2-meta">${o.area_cct?'Área '+esc(o.area_cct)+' · ':''}Id CCT ${esc(o.id_cct||'—')}${o.paradigma?' · Paradigma: salários do '+esc(o.sindicato_cct):''}${esc(atTxt)}</div>
       <table class="pf2-t"><thead><tr><th>Nível</th><th class="v">Salário CLT</th><th class="v">Rem. PJ</th><th class="v">Salário CCT</th></tr></thead><tbody>${o.niveis.map(n=>{
@@ -865,7 +865,7 @@ function montarFicha(){
           <td class="v">${esc(celulaTxt(n.rem_pj,n.status_salario_cct))}${sc('rem_pj')}</td>
           <td class="v">${esc(celulaTxt(n.salario_cct,n.status_salario_cct))}</td></tr>`; }).join('')}</tbody></table></section>`;
   });
-  h+=`</div><p class="pf2-nota">Valores mensais em reais. Salário CLT = Salário CCT × fator do nível; Rem. PJ = CLT × fator PJ. “Valor fixo”, “fator próprio” e “progressão composta” indicam exceções à regra padrão. Título completo = Título reduzido + “ - ” + tabela salarial${exemplo?' (ex.: '+esc(exemplo)+')':''}. Documento gerado em ${hoje}; os valores podem ser atualizados.</p>`;
+  h+=`</div><p class="pf2-nota">Valores mensais em reais. Salário CLT = Salário CCT × fator do nível; Rem. PJ = CLT × fator PJ. “Valor fixo”, “fator próprio” e “progressão composta” indicam exceções à regra padrão; “conferir” indica valor ainda não validado. Título completo = Título reduzido + “ - ” + tabela salarial${exemplo?' (ex.: '+esc(exemplo)+')':''}. Documento gerado em ${hoje}; os valores podem ser atualizados.</p>`;
   $('fichaPrint').innerHTML=h;
 }
 /* espera as imagens da ficha carregarem antes de abrir a impressão (senão saem em branco) */
