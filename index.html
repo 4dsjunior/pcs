@@ -874,6 +874,10 @@ async function imprimirFicha(){
   const imgs=[...$('fichaPrint').querySelectorAll('img')];
   const prontas=Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{ i.addEventListener('load',r,{once:true}); i.addEventListener('error',r,{once:true}); })));
   await Promise.race([prontas, new Promise(r=>setTimeout(r,2500))]);
+  /* o navegador sugere o título da página como nome do arquivo: usa o nome do cargo e restaura depois */
+  const tituloOriginal=document.title;
+  document.title='Ficha PCS 2026 - '+sel.nome.replace(/[\\\/:*?"<>|]+/g,'-').trim();
+  window.addEventListener('afterprint',()=>{ document.title=tituloOriginal; },{once:true});
   window.print();
 }
 function copiarLink(){
