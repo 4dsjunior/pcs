@@ -410,6 +410,7 @@ function logoFalha(img){
 
 /* ============================================================
    Sindicatos (imagens em assets/sindicatos/<arq>.png; sem o arquivo, mostra a sigla/nome)
+   Agora a convencao vem EXPLICITA no JSON (campo "convencao", definido no app PCS-admin); a inferencia pelo Id CCT, abaixo, so vale como reserva.
    Categoria = sindicato dos trabalhadores; Patronal = sindicato das empresas; Emec = tabela própria.
    A categoria é INFERIDA do Id CCT (…-ROD-… = Rodoviários; SINTRACONST = Sintraconst; demais = Sindilimpe).
    Tabela própria Emec: sem CCT, ou Id CCT com "EMEC", ou sindicato "EMEC".
@@ -420,7 +421,8 @@ const SIND = {
   sintraconst:{nome:'Sintraconst', curto:'Sintraconst', papel:'Categoria', arq:'sintraconst', cor:'#c8392b', ini:'STC'},
   seaces:{nome:'Seaces', curto:'Seaces', papel:'Patronal', arq:'seaces', cor:'#1b4f9c', ini:'SEA', larga:true},
   selures:{nome:'Selures', curto:'Selures', papel:'Patronal', arq:'selures', cor:'#1f5a1c', ini:'SEL', larga:true},
-  emec:{nome:'Emec', curto:'Emec', papel:'Tabela própria', src:'assets/icone-emec.png', cor:'#2b9a3f', ini:'EM'}
+  emec:{nome:'Emec', curto:'Emec', papel:'Tabela própria', src:'assets/icone-emec.png', cor:'#2b9a3f', ini:'EM'},
+  clt:{nome:'CLT', curto:'CLT', papel:'Legisla\u00e7\u00e3o', arq:'clt', cor:'#58595b', ini:'CLT'}
 };
 const srcSind = k => SIND[k].src || ('assets/sindicatos/'+SIND[k].arq+'.png');
 /* se assets/sindicatos/<arq>.png não existir, tenta .jpg, .jpeg, .webp e .svg antes de mostrar a sigla/nome */
@@ -437,7 +439,14 @@ function tile(k){
   return `<span class="sl ${s.larga?'larga':''}" title="${esc(s.nome)} (${s.papel.toLowerCase()})"><img src="${esc(srcSind(k))}" alt="${esc(s.nome)}" onerror="proxImg(this,'${k}',0)"></span>`;
 }
 function logoGrande(k){ const s=SIND[k]; return `<img class="logo-sind" src="${esc(srcSind(k))}" alt="${esc(s.nome)}" title="${esc(s.nome)}" onerror="proxImg(this,'${k}',1)">`; }
+function parteExplicita(o){
+  const c=o&&o.convencao; if(!c||!c.categoria||!SIND[c.categoria]) return null;
+  const cat=c.categoria, pat=(c.patronal&&SIND[c.patronal])?c.patronal:null;
+  if (cat==='emec'||cat==='clt') return { cat, pat:null, key:cat, nome:SIND[cat].curto };
+  return { cat, pat, key:[cat,pat].filter(Boolean).join('|'), nome:[cat,pat].filter(Boolean).map(k=>SIND[k].curto).join(' \u00d7 ') };
+}
 function partes(o){
+  const ex=parteExplicita(o); if (ex) return ex;
   const id=(o.id_cct||'').toUpperCase(), s=(o.sindicato_cct||'').toUpperCase();
   if (!id || s==='EMEC' || /(^|-)EMEC(-|$)/.test(id)) return { cat:'emec', pat:null, key:'emec', nome:'Emec' };
   let cat=null, pat=null;
@@ -451,12 +460,13 @@ function parHtmlDe(p, sm){
 }
 const parHtml = (o,sm) => parHtmlDe(o._par, sm);
 function papeisTxt(p){
+  if (p.cat==='clt') return 'Legisla\u00e7\u00e3o trabalhista (CLT): n\u00e3o \u00e9 uma conven\u00e7\u00e3o coletiva';
   if (p.cat==='emec') return 'Tabela própria do Grupo Emec (cargo não previsto em CCT)';
   return [p.cat?'Categoria: '+SIND[p.cat].nome:'', p.pat?'Patronal: '+SIND[p.pat].nome:''].filter(Boolean).join(' · ');
 }
 function convHtml(o){
   const p=o._par; if(!p||!p.key) return '';
-  const ks=[p.cat,p.pat].filter(Boolean), rot=p.cat==='emec'?'Tabela própria':'Convenção coletiva';
+  const ks=[p.cat,p.pat].filter(Boolean), rot=p.cat==='clt'?'Legisla\u00e7\u00e3o':p.cat==='emec'?'Tabela própria':'Convenção coletiva';
   return `<div class="conv" role="group" aria-label="${rot}"><span class="conv-rot">${rot}</span><div class="conv-logos">${ks.map((k,i)=>(i?'<span class="conv-x" aria-hidden="true">×</span>':'')+logoGrande(k)).join('')}</div></div>`;
 }
 
@@ -889,7 +899,7 @@ function copiarLink(){
 function montarAjuda(){
   const r=DATA.regras||{}, f=r.fatores_nivel||F, pj=r.fator_pj||1.75;
   const fx=Object.keys(f).map(k=>`${k} ${String(f[k]).replace('.',',')}`).join(' · ');
-  const ks=['sindilimpe','sindirodoviarios','sintraconst','seaces','selures','emec'];
+  const ks=['sindilimpe','sindirodoviarios','sintraconst','seaces','selures','emec','clt'];
   $('ajudaCorpo').innerHTML=`<dl>
     <dt>Como os valores são calculados</dt><dd>Salário PCS (CLT) = Salário CCT × fator do nível (${esc(fx)}). Rem. PJ = Salário PCS (CLT) × ${String(pj).replace('.',',')}.</dd>
     <dt>Tabela salarial</dt><dd>Combinação de sindicato e área. Tabelas diferentes podem ter salários diferentes para o mesmo cargo; quando os valores são iguais, elas aparecem agrupadas.</dd>
